@@ -352,17 +352,24 @@ function normalizeHealth(raw){
  return h;
 }
 function loadSave(){
- const v34=readCurrentSave();
- const v33=!v34?safeLoad(V33_STORE):null;
- const v32=!v34&&!v33?safeLoad(V32_STORE):null;
- const v31=!v34&&!v33&&!v32?safeLoad(V31_STORE):null;
- const current=v34||(hasSavedStats(v33)?v33:null)||(hasSavedStats(v32)?v32:null)||(hasSavedStats(v31)?v31:null);
+ let current=readCurrentSave(), migratedFrom=null;
+ if(!current){
+  for(const [key,flag] of [[V33_STORE,'migratedFromV33'],[V32_STORE,'migratedFromV32'],[V31_STORE,'migratedFromV31']]){
+   const legacy=safeLoad(key);
+   if(!hasSavedStats(legacy))continue;
+   current=legacy;
+   migratedFrom=flag;
+   break;
+  }
+ }
  if(current){
   const v={...current,version:36,stats:{...DEFAULT,...current.stats},healthSystem:normalizeHealth(current.healthSystem),
    evolution:normalizeEvolution(current?.evolution),fauna:normalizeFauna(current?.fauna)};
-  if(!v34)v.migratedFromV33=Boolean(v33);
-  if(!v34&&!v33)v.migratedFromV32=Boolean(v32);
-  if(!v34&&!v33&&!v32)v.migratedFromV31=true;
+  if(migratedFrom){
+   v.migratedFromV33=migratedFrom==='migratedFromV33';
+   v.migratedFromV32=migratedFrom==='migratedFromV32';
+   v.migratedFromV31=migratedFrom==='migratedFromV31';
+  }
   for(const k of Object.keys(DEFAULT)){
    const value=Number(v.stats[k]);
    v.stats[k]=Number.isFinite(value)?clamp(value):DEFAULT[k];
