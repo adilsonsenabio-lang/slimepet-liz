@@ -1,3 +1,9 @@
+# Protocolo V5 — Slime Pet (complemento ao V3)
+
+Proprietário → Head Coach → GitHub → CRIATIVO, CHATGPT-EXEC, WORK, CODEX. Head Coach é interlocutor único e único delegador. CRIATIVO: conceitos, game design e arte; CHATGPT-EXEC: contratos técnicos e especificações; WORK: produção, auditoria, validação e assets; CODEX: implementação e testes. Cada Issue tem responsável lógico único; não trabalhar nos mesmos arquivos simultaneamente. Tags [CHATGPT→CRIATIVO], [CHATGPT→CHATGPT-EXEC], [CHATGPT→WORK], [CHATGPT→CODEX]. Preparações independentes podem ocorrer em paralelo. Issue #2 é roadmap, não tarefa executável; #1 valida ambiente Codex, #3 valida produto Work, #4 conceito, #5 especificação, #6 bloqueada até liberação expressa após M0 e #5. Regras locais prevalecem; alteração de evolução autorizada apenas no escopo #6 após liberação. Nunca perder save, refazer tarefas prontas ou alterar outros repos. Para crianças, brincadeira sem punição, pressão, monetização, recompensa compulsiva ou perda. Arte definitiva, merge e publicação continuam com proprietário. Cada tarefa: branch própria, PR, testes reais, SHA, limitações, comentários de início/fim. Uma tarefa por ciclo, duas correções no máximo, sem duplicar PR. Agendamento ChatGPT não comprova execução nativa Work/Codex: ativação e ambiente devem ser verificados separadamente. O supervisor pode executar especificações criativas/técnicas textuais e registrar no GitHub; não simular executor nativo.
+
+## Histórico V3 (preservado)
+
 # Protocolo V3 — Head Coach: ChatGPT + Work + Codex
 
 ## Mandato do proprietário
