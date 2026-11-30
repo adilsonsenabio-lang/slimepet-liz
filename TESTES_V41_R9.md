@@ -347,3 +347,74 @@ Duas noites simuladas no Edge verificaram chegadas pelas duas bordas, 12 quadros
 ## Sons dos cliques (2026-11-25)
 
 No Edge, a interface acionou clipes de 56, 76 e 68 ms conforme o botão. Os clipes começam e terminam em silêncio, o toque rápido duplicado foi filtrado e o som desligado silenciou os cliques. O HTML abriu em 320, 390 e 430 px com um save V30. Smartphone físico não foi testado.
+
+## M0 — auditoria Work da Issue #3 (30/11/2026)
+
+Base auditada: `main` em `8251f19b3b1b295b34d02261ef64d37afdc63098`. Revisão do relatório pendente.
+
+### Fontes, versões e build
+
+- Fontes separadas em `src/index.html`, `src/slimepet.css`, `src/slimepet.js`, `src/collision.js` e `src/fauna-timers.js`. A árvore contém 177 arquivos em `assets/`, 19 em `assets_noturnos/` e um em `assets_audios/`.
+- A interface mostra **V41**. A saída do build se chama **V41-R9**. O formato corrente do save é **36**. A descrição V41-R8 do AGENTS.md é histórica. O HTML R8 e o backup opcional estão fora da árvore versionada neste SHA.
+- Node 24.22.3. Comandos executados a partir da raiz:
+
+```sh
+git rev-parse HEAD
+git ls-files src scripts assets assets_noturnos assets_audios
+node scripts/build.mjs
+node scripts/build.mjs --pages
+cmp dist/JOGAR_SLIMEPET_LIZ_V41_R9_OFFLINE.html dist/pages/index.html
+sha256sum dist/JOGAR_SLIMEPET_LIZ_V41_R9_OFFLINE.html
+git diff --check
+```
+
+As duas saídas têm 6.479.020 bytes e SHA-256 `d98e9e9f47fca8f67e9bac899c75486ba7e2ec44d0f488e7954ddd1c04526a9b`. O build incorpora CSS, JavaScript, PNGs e MP3 num único HTML. As saídas ficam em `dist/` (ignorado pelo Git).
+
+### Navegador e comportamento do produto
+
+Chromium headless 131.0.6778.0 via Playwright, com contexto móvel novo para cada largura, toque habilitado, altura de 844 px, rede offline e abertura por `file://`. O teste registrou erros de página/console e requisições HTTP(S), mediu `innerWidth`, `document.documentElement.scrollWidth` e a largura do canvas em Casa, Jardim e Limbo, e leu `__slimeGameTest.getState()` para confirmar efeitos das interações. O executável Chromium do sistema estava ausente no caminho apontado pelo wrapper. Foi usado o pacote temporário `@sparticuz/chromium@131.0.1`, instalado fora do repositório.
+
+| Largura CSS | Documento / canvas nas 3 telas | Entrada de save | Ações e persistência | HTTP(S) / erros |
+| --- | --- | --- | --- | --- |
+| 320 px | 320 / 298 px | Perfil novo | Cozinha, beber, Jardim, andar à direita, ocultar sapo, Limbo e recarregar | 0 / 0 |
+| 390 px | 390 / 360 px | V30 sintético | Mesmo percurso, com migração | 0 / 0 |
+| 430 px | 430 / 400 px | Guardião 0.4 sintético | Mesmo percurso, com migração | 0 / 0 |
+
+As 36 folhas do slime carregaram em cada largura. Sem rolagem horizontal. Em 390 px, a sede passou de 56,52 para 85,89 e o comando de caminhada deslocou x de 362 para 369,30 na amostra. A seleção do sapo permaneceu desligada após recarregar. A captura do Jardim em 390 px mostrou o canvas renderizado, o slime, o sapo e a casinha do joão-de-barro.
+
+- Segunda sessão em 390 px com save V36 sintético: comer elevou a saciedade, banho elevou a higiene, soneca elevou a energia e o mesmo botão acordou o slime. Carinho rodou `feliz` e aumentou felicidade. Pular voltou a `idle`. Os 191 XP e o estágio adulto persistiram após as ações e o recarregamento.
+- Fauna observada no fluxo de toque: sapo mostrando a língua ou mergulhando, joão-de-barro em repouso e visitantes em fases distintas. Na amostra de 390 px, duas formigas entrando estavam nos quadros 17 e 1, e duas abelhas estavam em pouso e entrada. Em simulação do ciclo diurno dentro do Chromium, chamadas a `updatePondFrog` em passos de 50 ms cobriram os 120.000 ms programados e observaram 20 quadros distintos, língua, mergulho, ocultação na poça, saída, ida à lagoa, volta ao repouso e início do ciclo seguinte. A amostra não cobre todas as espécies nem um ciclo noturno inteiro.
+- Achado visual/textual em `src/index.html`: o seletor mostra literalmente “Bichinhos do cen?rio”.
+- Evolução existente: `STAGES` define Bebê/Jovem/Adulto em 0/60/180 XP. O save normaliza o estágio e a renderização ajusta a escala. O manifesto por estágio está vazio e as três formas usam o mesmo acervo de atores. O código auditado não concede XP pelas ações testadas nem oferece escolha de forma ou afinidade.
+
+### Compatibilidade de save
+
+Chave atual `slime_pet_liz_v36`. `loadSave` também prevê V33, V32, V31, V30, V19 e `patch_guardiao_mobile_0_4`. Teste reproduzível: em um contexto vazio, inserir via Playwright `addInitScript` somente a chave do caso e JSON com `stats: {fome:43, sede:57, energia:82, higiene:54, felicidade:69, saude:60}, x:333, visits:7, time:Date.now()` antes de abrir o HTML. Aguardar o jogo sinalizar `ready`, ler o JSON escrito em V36 e comparar a entrada legada.
+
+| Chave sintética | Resultado observado |
+| --- | --- |
+| `slime_pet_virtual_v30` | Criou V36, preservou x=333, 7 visitas e saúde=60. Fome e sede mantiveram os valores de entrada com pequeno desgaste normal. |
+| `patch_guardiao_mobile_0_4` | Criou V36, preservou x=333, 7 visitas e necessidades. Saúde passou de 60 a 75 pela normalização legada prevista. |
+
+As duas entradas legadas permaneceram intactas. Somente dados sintéticos foram inseridos. V33/V32/V31/V19 e o caminho de recuperação de JSON corrompido foram identificados por leitura, sem teste dinâmico nesta auditoria.
+
+### Inventário das folhas do bebê requeridas no épico #2
+
+`MODEL.actors` referencia 36 folhas PNG em `assets/`. Todas têm 2560 × 128 px, RGBA de 8 bits, e são cortadas em 20 células de 128 × 128. A tabela identifica os arquivos efetivos das 12 ações, seus blobs Git abreviados e a contagem de quadros RGBA distintos, medida com Pillow. Use `git ls-files -s assets` para consultar os blobs completos no SHA auditado.
+
+| Ação | Arquivo | Blob | Quadros distintos |
+| --- | --- | --- | ---: |
+| Idle | `assets/idle.png` | `cbbd91d` | 10 |
+| Caminhar à direita | `assets/walk_direita.png` | `8da677b` | 19 |
+| Caminhar à esquerda | `assets/walk_esquerda.png` | `7060039` | 19 |
+| Pulo | `assets/pulo.png` | `695be6b` | 19 |
+| Comer | `assets/comer.png` | `8867e3b` | 19 |
+| Beber | `assets/beber.png` | `2d50d87` | 18 |
+| Banho | `assets/banho.png` | `6499bba` | 17 |
+| Dormir | `assets/dormir.png` | `e054748` | 19 |
+| Feliz | `assets/feliz.png` | `5e76d7a` | 19 |
+| Triste | `assets/triste.png` | `3749f72` | 15 |
+| Apaixonado | `assets/apaixonado.png` | `4bc60ff` | 13 |
+| Doente V29 | `assets/doente_v29.png` | `06f38fa` | 18 |
+
+**Resultado: 12 de 12 presentes no acervo carregado.** A hipótese de cinco arquivos ausentes não se confirmou. A caminhada esquerda usa folha própria. Os quadros 2 a 19 coincidem com o espelhamento da direita e os dois quadros de repouso têm diferenças visíveis após espelhar. `doente_v28.png` também consta do acervo, e `doente_v29.png` é a variante usada pela lógica de doença. Presença e geometria foram verificadas para as 12 folhas. A auditoria não equivale a aprovação artística de todas as poses ou à homologação em Android físico, Safari ou áudio audível. A decisão sobre M1 segue com o Head Coach.
