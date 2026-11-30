@@ -14,14 +14,13 @@ Jogo de cuidado com um slime em HTML5 + Canvas + JavaScript. Crianças cuidam do
 
 Público: crianças. Nada assustador, competitivo ou punitivo. Tudo afetuoso e simples.
 
-## 2. ATENÇÃO: a base é um arquivo único
+## 2. Estrutura do jogo e versão offline
 
-O projeto atual é **um único HTML de ~7,6 MB**: `JOGAR_SLIMEPET_LIZ_V41_R8_OFFLINE.html`. Os sprites (PNG em base64), o CSS e o JavaScript estão todos dentro dele. Não existe pasta `src/` nem `web/` separada.
+A T-00 de `task_slimepet.md` separou o HTML da V41-R8. As fontes atuais estão em `src/`. Use `assets/` para os sprites principais, `assets_noturnos/` para a fauna noturna e `assets_audios/` para os áudios.
 
-Consequências:
-- Antes de editar, **extraia** o JavaScript para um arquivo `slimepet.js` e os sprites para `assets/`. Faça isso como primeira tarefa (T-00 em `task_slimepet.md`), mantendo o HTML original intacto como backup.
-- Só depois de separar, faça as mudanças. Depois, monte de novo um HTML único com um script de build, para que o usuário continue jogando offline.
-- Não edite strings base64 à mão.
+- Edite os arquivos-fonte e os assets. Preserve o HTML original da V41-R8 como backup e mantenha as strings base64 a cargo do build.
+- Com o Node.js, execute `node scripts/build.mjs` para gerar `dist/JOGAR_SLIMEPET_LIZ_V41_R9_OFFLINE.html`.
+- Para verificar a saída que o GitHub Pages usa, execute `node scripts/build.mjs --pages`. O comando grava `dist/pages/index.html` localmente.
 
 ## 3. Não refazer o que já existe
 
