@@ -12,6 +12,17 @@
 <header><div><h1><span class="blob">🟢</span> SlimePet Liz - V41</h1><small>UM BICHINHO PARA CUIDAR E AMAR</small></div><div id="mood" aria-live="polite">😊 Contente</div></header>
 <div class="stage"><canvas id="gameCanvas" width="724" height="543" aria-label="Slime animado no cenário. No jardim, toque nos objetos para interagir."></canvas></div>
 <div class="status"><span id="feedback" role="status" aria-live="polite">Carregando o slime...</span><button id="soundToggle" type="button" class="soundToggle" aria-label="Desativar som" title="Ativar ou desativar sons">🔊</button><span id="saving">● Auto</span></div>
+<div class="evolution-strip">
+ <span id="evolution-form" tabindex="-1"></span>
+ <small id="evolution-art" hidden>Arte provisória</small>
+ <button id="evolution-open" type="button" hidden>✨ Escolher forma</button>
+</div>
+<dialog id="evolution-dialog" aria-labelledby="evolution-title">
+ <h2 id="evolution-title">Qual forma você quer?</h2>
+ <div id="evolution-options"></div>
+ <p id="evolution-error" role="status" hidden>A escolha não foi salva. Confira se o jogo está aberto em outra aba.</p>
+ <form method="dialog"><button type="submit" autofocus>Ainda não</button></form>
+</dialog>
 <section id="view-care" class="tabcontent active" aria-label="Cuidados">
  <div class="sectionTitle"><b>Cômodos da casa</b><span>Escolha onde brincar</span></div>
  <div class="roomNav" role="group" aria-label="Cômodos da casa"><button type="button" class="roomBtn" data-room="sala" aria-pressed="true"><span class="emoji">🛋️</span>Sala</button><button type="button" class="roomBtn" data-room="quarto" aria-pressed="false"><span class="emoji">🛏️</span>Quarto</button><button type="button" class="roomBtn" data-room="cozinha" aria-pressed="false"><span class="emoji">🍳</span>Cozinha</button></div>
@@ -43,4 +54,4 @@
 <button class="nav" type="button" data-screen="garden"><span class="symbol">🌿</span>Jardim</button>
 <button class="nav" type="button" data-screen="evolve"><span class="symbol">🌀</span>Limbo</button>
 </nav>
-<script src="collision.js"></script><script src="fauna-timers.js"></script><script src="slimepet.js"></script></body></html>
+<script src="collision.js"></script><script src="fauna-timers.js"></script><script src="evolution.js"></script><script src="slimepet.js"></script></body></html>
