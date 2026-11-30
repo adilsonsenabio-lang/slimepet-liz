@@ -55,3 +55,5 @@ Resposta de supervisão em português com evidências, pendências, próximas a�
 
 ## 7. Registro de atualizações posteriores
 Acrescentar entradas datadas, sem apagar as anteriores. Para cada entrada: solicitação pertinente, decisão, ação comprovada (link/SHA quando houver), pendência, limites. Não registrar informações privadas.
+
+- 30/11/2026 — Verificação de retomada: arquivo de continuidade confirmado no GitHub e confrontado com Issues abertas #2/#4/#6/#12/#15/#17/#21/#23 e PR #10 SHA 0ff35718f6bdd414ce057b6b909160b32e9cb8af. O checkpoint permanece consistente com a fila consultada. O próximo Head Coach deve ler este arquivo na branch head-coach/continuity, consultar a main e o GitHub atual e manter o histórico por turno pertinente. Sem alteração de código, main, permissões, agendas, merges ou acionamentos. O registro público não é exportação integral do chat.
