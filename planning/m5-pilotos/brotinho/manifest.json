@@ -1,0 +1,40 @@
+{
+  "id": "crianca_natureza",
+  "name": "Brotinho",
+  "action": "idle",
+  "status": "piloto",
+  "path": "brotinho_idle.png",
+  "preview": "brotinho_idle.gif",
+  "width": 2560,
+  "height": 128,
+  "frameWidth": 128,
+  "frameHeight": 128,
+  "frames": 20,
+  "columns": 20,
+  "rows": 1,
+  "fps": 10,
+  "loop": true,
+  "anchor": {
+    "x": 64,
+    "y": 102,
+    "convention": "Último pixel opaco do corpo, coordenadas a partir de zero."
+  },
+  "palette": {
+    "source": "Guia conceitual M5 e tons auxiliares originais deste piloto.",
+    "colors": [
+      "#294B38",
+      "#478A50",
+      "#79C96B",
+      "#B6E69A",
+      "#F0FFD8",
+      "#E5B65B",
+      "#20392F",
+      "#58A965",
+      "#96D178",
+      "#D7F2A7",
+      "#F3B194",
+      "#A86B43"
+    ]
+  },
+  "timing": "Inspiração, ápice com atraso das folhas, piscada bilateral, expiração e retorno ao neutro."
+}
