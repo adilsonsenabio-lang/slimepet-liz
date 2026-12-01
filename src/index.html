@@ -14,9 +14,19 @@
 <div class="status"><span id="feedback" role="status" aria-live="polite">Carregando o slime...</span><button id="soundToggle" type="button" class="soundToggle" aria-label="Desativar som" title="Ativar ou desativar sons">🔊</button><span id="saving">● Auto</span></div>
 <div class="evolution-strip">
  <span id="evolution-form" tabindex="-1"></span>
+ <div class="evolution-progress-group">
+  <progress id="evolution-progress" aria-label="Progresso no estágio atual"></progress>
+  <span id="evolution-progress-text"></span>
+ </div>
  <small id="evolution-art" hidden>Arte provisória</small>
  <button id="evolution-open" type="button" hidden>✨ Escolher forma</button>
 </div>
+<div class="evolution-feedback-area" aria-hidden="true"><div id="evolution-gain" hidden></div></div>
+<details class="evolution-feedback-options">
+ <summary>Retorno da evolução</summary>
+ <button id="feedback-audio" type="button" aria-pressed="false">Som do progresso</button>
+ <button id="feedback-haptics" type="button" aria-pressed="false">Vibração do progresso</button>
+</details>
 <dialog id="evolution-dialog" aria-labelledby="evolution-title">
  <h2 id="evolution-title">Qual forma você quer?</h2>
  <div id="evolution-options"></div>

@@ -244,7 +244,7 @@ const SOUND=(()=>{
    if(lastFX===now&&GAME_CLOCK.animationNow()-now<180)playClick(kind);
   });
  }
-  return {unlock:ensure,play,ui,ambient,setEnabled,setSoftAudio,scene,visibility,get softAudio(){return softAudio},get enabled(){return enabled},get active(){return !!(ac&&ac.state==='running')}};
+  return {unlock:ensure,play,ui,ambient,feedback:()=>tone(523,659,.085,'sine',.019),setEnabled,setSoftAudio,scene,visibility,get softAudio(){return softAudio},get enabled(){return enabled},get active(){return !!(ac&&ac.state==='running')}};
 })();
 // Um toque também pode liberar a reprodução quando o navegador bloqueia o início automático.
 function unlockGameAudio(event){if(event.isTrusted)SOUND.unlock(true);}
@@ -411,7 +411,7 @@ function currentNeedsRates(){return NEEDS_DIFFICULTIES[needsDifficulty(state.nee
 let state=loadSave(),lastUserAction=GAME_CLOCK.wallNow(),currentScreen='care';
 // Saves V41-R2 and older need no migration or destructive rewrite.
 state.needsMode=needsDifficulty(state.needsMode);
-state.accessibility={reducedMotion:state.accessibility?.reducedMotion===true,softAudio:state.accessibility?.softAudio!==false};
+state.accessibility=Evolution.normalizeAccessibility(state.accessibility);
 function currentStage(){return STAGES.find(stage=>stage.id===state.evolution.stage);}
 let pet={x:clamp(Number.isFinite(Number(state.x??NaN))?Number(state.x):355,80,644),ground:440,act:'idle',frame:0,frameTime:0,moveStart:355,moveEnd:355,pending:null};
 const assets={actors:{},visitors:{},layers:[],effects:{},bg:null,gardenOcclusion:null,tub:null,casa_sala:null,casa_quarto:null,casa_cozinha:null,gardenExtra:null,voidBg:null,voidPulse:null,transHG:null,transGH:null,voidV25:null,rightTreeV26:null,ready:false};
@@ -612,11 +612,18 @@ function renderNeeds(){
  const m=mood();if(m!==moodText){moodText=m;$('mood').textContent=m;}
 }
 function creditEvolution(action,event){
- if(action&&Evolution.credit(state.evolution,action,localDay(GAME_CLOCK.wallNow()),{event}))renderEvolution();
+ if(!action)return null;
+ const e=state.evolution, before={xp:e.xp,affinity:{...e.affinity}};
+ if(!Evolution.credit(e,action,localDay(GAME_CLOCK.wallNow()),{event}))return null;
+ renderEvolution();
+ return Evolution.gainBetween(before,e);
 }
-function applyStats(delta,action,event){
+function applyStats(delta,action,event,silent=false){
  for(const k in delta)if(k in state.stats)state.stats[k]=clamp(state.stats[k]+delta[k]);
- creditEvolution(action,event);renderNeeds();save();
+ const gain=creditEvolution(action,event);
+ renderNeeds();
+ const saved=save();
+ if(!silent)showEvolutionGain(gain,saved);
 }
 
 const actionInfo={
@@ -814,6 +821,7 @@ function validSavedCare(raw){
   room:raw.room==='quarto'?'quarto':null,scene:raw.scene==='garden'?'garden':'care'};
 }
 let activeCareSequence=validSavedCare(state.pendingCare);
+const restoredCareSequence=activeCareSequence;
 if(state.pendingCare&&!activeCareSequence)state.pendingCare=null;
 function saveCareSnapshot(){state.pendingCare=activeCareSequence?{...activeCareSequence}:null;save();}
 function setCarePose(name,beat){
@@ -847,23 +855,26 @@ function commitBath(a){
  if(a.committed)return;
  a.committed=true;state.pendingCare={...a};
  if(state.evolution.lastCareEvent===a.event){save();return;}
- applyStats(actionInfo.banho.delta,'banho',a.event);
+ applyStats(actionInfo.banho.delta,'banho',a.event,a===restoredCareSequence);
 }
 function finishCareSequence(){
  const a=activeCareSequence;if(!a)return;
+ let gain=null;
  if(a.key==='banho'&&!a.committed){
   commitBath(a);
   setFeedback('✨ Limpinho e cheiroso!');
  }
  if(a.key==='dormir'){
   advanceNeeds();
-  if(state.stats.energia>=100&&!a.committed)creditEvolution('dormir',a.event);
+  if(state.stats.energia>=100&&!a.committed)gain=creditEvolution('dormir',a.event);
   setFeedback('Energia cheia! O slime acordou.');
  }
  activeCareSequence=null;state.pendingCare=null;
  pet.act='idle';pet.frame=0;pet.frameTime=0;petVisual.reaction=null;
  PersonalityMachine.onCareEnd();
- renderNeeds();save();
+ renderNeeds();
+ const saved=save();
+ if(a!==restoredCareSequence)showEvolutionGain(gain,saved);
 }
 function advanceCareSequence(deltaMs=0){
  const a=activeCareSequence;if(!a)return null;
@@ -1131,6 +1142,7 @@ function enterScene(screen){
  }
 }
 function applyScreen(screen){
+ clearEvolutionGain();
  if(!SceneMachine.allows(screen))return;
  if(!enteredScene||screen!==currentScreen){
   PersonalityMachine.interrupt('navigation');
@@ -1374,7 +1386,7 @@ const SLIME_STRIDE=[0,0,.10,.24,.44,.68,.86,1,1,1];
 function creditManualWalk(){
  if(!pet.manualWalk||Math.abs(pet.x-pet.moveStart)<1)return;
  pet.manualWalk=false;
- creditEvolution('andar');save();
+ const gain=creditEvolution('andar');showEvolutionGain(gain,save());
 }
 function updateSlimeStride(){
  const at=SLIME_STRIDE[pet.frame],next=SLIME_STRIDE[Math.min(9,pet.frame+1)];
@@ -1709,7 +1721,7 @@ function watchVisitor(v,manual=false){
 function observeScene(x,y,label){
  lookAt={id:null,x,y,kind:'cenario',until:GAME_CLOCK.wallNow()+3400};
  SOUND.play('curioso');
- if(playAnim('curioso',false)&&!activeCareSequence){creditEvolution('cenario');save();}
+ if(playAnim('curioso',false)&&!activeCareSequence){const gain=creditEvolution('cenario');showEvolutionGain(gain,save());}
  setFeedback('👀 O slime está olhando para '+label+'!');
 }
 function visitPose(v,time,dt,paused){
@@ -3819,10 +3831,95 @@ function resumeGameLoop(){
  startGameLoop();
 }
 const evolutionDialog=$('evolution-dialog'), evolutionButton=$('evolution-open');
+const evolutionGain=$('evolution-gain');
+let evolutionGainTimer=null, lastEvolutionGain=-Infinity, lastEvolutionAudio=-Infinity,
+ lastEvolutionHaptic=-Infinity, trustedEvolutionGesture=null;
+document.addEventListener('click',event=>{
+ if(event.isTrusted)trustedEvolutionGesture=event;
+},true);
+
+function vibrateEvolution(ms){
+ try{navigator.vibrate?.(ms);}catch(error){/* A indisponibilidade não interfere no cuidado. */}
+}
+function clearEvolutionGain(){
+ if(evolutionGainTimer!==null)clearTimeout(evolutionGainTimer);
+ evolutionGainTimer=null;
+ evolutionGain.hidden=true;
+}
+function playEvolutionFeedback(saved){
+ if(!saved||document.hidden||!trustedEvolutionGesture?.eventPhase)return;
+ const now=GAME_CLOCK.monotonicNow();
+ if(state.accessibility.feedbackAudio&&SOUND.enabled&&SOUND.active&&now-lastEvolutionAudio>=1500){
+  lastEvolutionAudio=now;
+  SOUND.feedback();
+ }
+ if(state.accessibility.feedbackHaptics&&!reducedMotion.matches&&now-lastEvolutionHaptic>=2000){
+  lastEvolutionHaptic=now;
+  vibrateEvolution(20);
+ }
+}
+function showEvolutionGain(gain,saved){
+ if(!gain||document.hidden||evolutionDialog.open)return;
+ const now=GAME_CLOCK.monotonicNow();
+ if(now-lastEvolutionGain<1000)return;
+ clearEvolutionGain();
+ lastEvolutionGain=now;
+ const entries=gain.affinities.map(({icon,name,color})=>{
+  const label=document.createElement('span');
+  label.textContent=icon+' '+name;
+  label.style.color=color;
+  return label;
+ });
+ if(gain.xp){
+  const xp=document.createElement('span');
+  xp.textContent='+'+gain.xp+' XP';
+  entries.unshift(xp);
+ }
+ if(!saved){
+  const session=document.createElement('span');
+  session.textContent='Nesta sessão';
+  entries.push(session);
+ }
+ evolutionGain.replaceChildren(...entries);
+ evolutionGain.classList.toggle('static',reducedMotion.matches);
+ evolutionGain.hidden=false;
+ evolutionGainTimer=setTimeout(clearEvolutionGain,600);
+ playEvolutionFeedback(saved);
+}
+function setupEvolutionFeedback(){
+ for(const [id,key] of [['feedback-audio','feedbackAudio'],['feedback-haptics','feedbackHaptics']]){
+  const toggle=$(id);
+  if(key==='feedbackHaptics'&&typeof navigator.vibrate!=='function'){
+   toggle.hidden=true;
+   continue;
+  }
+  const sync=()=>toggle.setAttribute('aria-pressed',String(state.accessibility[key]));
+  toggle.addEventListener('click',()=>{
+   state.accessibility[key]=!state.accessibility[key];
+   if(key==='feedbackHaptics'&&!state.accessibility[key])vibrateEvolution(0);
+   sync();
+   save();
+  });
+  sync();
+ }
+ prefersReducedMotion?.addEventListener?.('change',()=>{
+  clearEvolutionGain();
+  if(reducedMotion.matches&&state.accessibility.feedbackHaptics)vibrateEvolution(0);
+ });
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)clearEvolutionGain();});
+ window.addEventListener('pagehide',clearEvolutionGain);
+}
 function renderEvolution(){
  const e=state.evolution,form=Evolution.FORMS[e.form];
  $('evolution-form').textContent=form?form.icons+' '+form.name:e.stage==='crianca'?'Criança':'Adulto';
  $('evolution-art').hidden=e.stage==='bebe'||form?.art==='original';
+ const progress=Evolution.progress(e), bar=$('evolution-progress');
+ bar.hidden=!progress;
+ if(progress){
+  bar.max=progress.max;
+  bar.value=progress.value;
+ }
+ $('evolution-progress-text').textContent=progress?progress.value+' / '+progress.max+' XP':'Adulto';
  evolutionButton.hidden=!(e.pendingChoice||Evolution.choices(e)?.forms.length);
 }
 function persistEvolution(change){
@@ -3851,13 +3948,15 @@ evolutionButton.addEventListener('click',()=>{
     return;
    }
    evolutionDialog.close();loadFormSprites(id);renderEvolution();
-   SOUND.play('evolution');setFeedback(icons+' '+name+'!');
+   playEvolutionFeedback(true);setFeedback(icons+' '+name+'!');
    if(evolutionButton.hidden)$('evolution-form').focus();
   });
  }
  $('evolution-error').hidden=true;
+ clearEvolutionGain();
  evolutionDialog.showModal();
 });
+setupEvolutionFeedback();
 restoreCareScene();
 setupFaunaOptions();
 setScreen(activeCareSequence?.scene||'care',true);
