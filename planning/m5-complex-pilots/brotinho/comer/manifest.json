@@ -1,0 +1,257 @@
+{
+  "id": "crianca_natureza",
+  "name": "Brotinho",
+  "status": "piloto",
+  "action": "comer",
+  "path": "brotinho_comer.png",
+  "preview": "brotinho_comer.gif",
+  "width": 2560,
+  "height": 128,
+  "frames": 20,
+  "frameWidth": 128,
+  "frameHeight": 128,
+  "columns": 20,
+  "rows": 1,
+  "fps": 10,
+  "frameDurationMs": 100,
+  "loop": false,
+  "previewLoop": true,
+  "anchor": {
+    "x": 64,
+    "y": 102
+  },
+  "timing": {
+    "1": "repouso",
+    "2–6": "aproximação da maçã e olhar",
+    "7–10": "boca abre, fruta chega e é mordida",
+    "11–15": "mastigação",
+    "16–20": "satisfação e retorno"
+  },
+  "timingRationale": "100 ms por pose deixa leitura para a chegada e as duas mastigadas.",
+  "palette": {
+    "source": "Idle Brotinho aprovado no PR #25; maçã original usa quatro cores adicionais.",
+    "bodyColors": [
+      "#294B38",
+      "#478A50",
+      "#79C96B",
+      "#B6E69A",
+      "#F0FFD8",
+      "#E5B65B",
+      "#20392F",
+      "#58A965",
+      "#96D178",
+      "#D7F2A7",
+      "#F3B194",
+      "#A86B43"
+    ],
+    "propColors": [
+      "#713444",
+      "#AA474E",
+      "#D66362",
+      "#F78F7A"
+    ]
+  },
+  "integration": "Maçã desenhada no atlas nas células 2–10, ancorada em relação ao corpo e consumida na mordida. Sem migalhas/vfx no atlas. O jogo atual já desenha migalhas e as ações do bebê têm desenhos próprios. Em futura integração, usar um único alimento visível e conferir a sincronia dos efeitos.",
+  "cells": [
+    {
+      "cell": 1,
+      "bodyBox": [
+        26,
+        38,
+        77,
+        65
+      ],
+      "liftPx": 0
+    },
+    {
+      "cell": 2,
+      "bodyBox": [
+        26,
+        37,
+        77,
+        66
+      ],
+      "liftPx": 0
+    },
+    {
+      "cell": 3,
+      "bodyBox": [
+        26,
+        37,
+        78,
+        66
+      ],
+      "liftPx": 0
+    },
+    {
+      "cell": 4,
+      "bodyBox": [
+        26,
+        38,
+        78,
+        65
+      ],
+      "liftPx": 0
+    },
+    {
+      "cell": 5,
+      "bodyBox": [
+        26,
+        38,
+        79,
+        65
+      ],
+      "liftPx": 0
+    },
+    {
+      "cell": 6,
+      "bodyBox": [
+        25,
+        39,
+        81,
+        64
+      ],
+      "liftPx": 0
+    },
+    {
+      "cell": 7,
+      "bodyBox": [
+        26,
+        40,
+        80,
+        63
+      ],
+      "liftPx": 0
+    },
+    {
+      "cell": 8,
+      "bodyBox": [
+        26,
+        39,
+        80,
+        64
+      ],
+      "liftPx": 0
+    },
+    {
+      "cell": 9,
+      "bodyBox": [
+        27,
+        38,
+        78,
+        65
+      ],
+      "liftPx": 0
+    },
+    {
+      "cell": 10,
+      "bodyBox": [
+        26,
+        40,
+        79,
+        63
+      ],
+      "liftPx": 0
+    },
+    {
+      "cell": 11,
+      "bodyBox": [
+        24,
+        44,
+        83,
+        59
+      ],
+      "liftPx": 0
+    },
+    {
+      "cell": 12,
+      "bodyBox": [
+        25,
+        42,
+        80,
+        61
+      ],
+      "liftPx": 0
+    },
+    {
+      "cell": 13,
+      "bodyBox": [
+        24,
+        43,
+        82,
+        60
+      ],
+      "liftPx": 0
+    },
+    {
+      "cell": 14,
+      "bodyBox": [
+        25,
+        39,
+        79,
+        64
+      ],
+      "liftPx": 0
+    },
+    {
+      "cell": 15,
+      "bodyBox": [
+        24,
+        42,
+        81,
+        61
+      ],
+      "liftPx": 0
+    },
+    {
+      "cell": 16,
+      "bodyBox": [
+        25,
+        38,
+        79,
+        65
+      ],
+      "liftPx": 0
+    },
+    {
+      "cell": 17,
+      "bodyBox": [
+        26,
+        36,
+        77,
+        67
+      ],
+      "liftPx": 0
+    },
+    {
+      "cell": 18,
+      "bodyBox": [
+        26,
+        37,
+        77,
+        66
+      ],
+      "liftPx": 0
+    },
+    {
+      "cell": 19,
+      "bodyBox": [
+        26,
+        38,
+        77,
+        65
+      ],
+      "liftPx": 0
+    },
+    {
+      "cell": 20,
+      "bodyBox": [
+        26,
+        38,
+        77,
+        65
+      ],
+      "liftPx": 0
+    }
+  ]
+}
