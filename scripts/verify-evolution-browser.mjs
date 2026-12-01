@@ -76,10 +76,32 @@ try{
  await send('Network.emulateNetworkConditions',{offline:true,latency:0,downloadThroughput:0,uploadThroughput:0});
  await navigate('Page.navigate',{url:file});
 
- for(const width of [320,390,430]){
+ async function expectPersistedForm(id){
+  for(let attempt=0;attempt<30;attempt++){
+   const persisted=await evaluate('JSON.parse(localStorage.getItem(STORE)||"null")?.evolution?.form');
+   if(persisted===id){
+    assert.equal((await readEvolution()).form,id);
+    return;
+   }
+   await delay(50);
+  }
+  assert.fail('Escolha não confirmada por localStorage: '+id);
+ }
+ async function verifyScrolledGain(width, enlarged){
   await send('Emulation.setDeviceMetricsOverride',{width,height:844,deviceScaleFactor:1,mobile:true});
   await send('Emulation.setTouchEmulationEnabled',{enabled:true});
+  await send('Emulation.setSafeAreaInsetsOverride',{insets:enlarged?
+   {top:22,left:14,right:16,bottom:24}:{top:0,left:0,right:0,bottom:0}});
   await seed({[store]:JSON.stringify(fixture({stage:'bebe',xp:59}))});
+  if(enlarged){
+   assert(await evaluate('document.querySelector("header").getBoundingClientRect().top>=22'),'safe area superior');
+   await evaluate(`(()=>{
+    document.documentElement.style.setProperty('--evolution-gain-size','24px');
+    if(innerWidth===320)document.getElementById('evolution-gain').style.fontSize='25px';
+    window.concurrentSave=JSON.stringify({...state,fixtureOutraAba:true});
+    localStorage.setItem(STORE,concurrentSave);
+   })()`);
+  }
   await evaluate('setScreen("garden",true)');
   const target=await evaluate(`(()=>{
    const button=document.querySelector('[data-action=pulo]');
@@ -90,7 +112,7 @@ try{
    new MutationObserver(()=>{if(announcement.textContent)gainMessages.push(announcement.textContent);})
     .observe(announcement,{childList:true,characterData:true,subtree:true});
    const rect=button.getBoundingClientRect();
-   return {x:rect.left+rect.width/2,y:rect.top+rect.height/2,scroll:document.querySelector('main').scrollTop};
+   return {x:rect.left+rect.width/2,y:rect.top+rect.height/2,top:rect.top,scroll:document.querySelector('main').scrollTop};
   })()`);
   assert(target.scroll>0,'rolagem no Jardim');
   await send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:target.x,y:target.y}]});
@@ -98,20 +120,36 @@ try{
   const gain=await evaluate(`(()=>{
    const chip=document.getElementById('evolution-gain').getBoundingClientRect();
    const main=document.querySelector('main'),nav=document.querySelector('nav').getBoundingClientRect();
-   return {visible:!document.getElementById('evolution-gain').hidden
-      &&chip.top>=main.getBoundingClientRect().bottom&&chip.bottom<=nav.top
-      &&chip.left>=0&&chip.right<=innerWidth&&chip.bottom<=innerHeight,
-    scroll:main.scrollTop,focused:document.activeElement.matches('[data-action=pulo]'),
-    horizontal:main.scrollWidth>main.clientWidth, messages:gainMessages,
-    care:document.getElementById('feedback').textContent};
+   const button=document.querySelector('[data-action=pulo]');
+   const control=button.getBoundingClientRect(),bounds=main.getBoundingClientRect();
+   return {visible:!document.getElementById('evolution-gain').hidden&&chip.top>=bounds.bottom-1&&chip.bottom<=nav.top+1
+      &&chip.left>=(concurrentSaveExists()?14:0)&&chip.right<=innerWidth-(concurrentSaveExists()?16:0)
+      &&chip.bottom<=innerHeight-(concurrentSaveExists()?24:0),
+    bodyScroll:window.scrollY,focused:document.activeElement===button,
+    controlVisible:control.top>=bounds.top&&control.bottom<=bounds.bottom,
+    top:control.top,horizontal:main.scrollWidth>main.clientWidth||document.documentElement.scrollWidth>innerWidth,
+    messages:gainMessages,care:document.getElementById('feedback').textContent,
+    session:document.getElementById('saving').textContent,unchanged:localStorage.getItem(STORE)===window.concurrentSave};
+   function concurrentSaveExists(){return typeof window.concurrentSave==='string';}
   })()`);
-  assert(gain.visible && gain.focused && !gain.horizontal,JSON.stringify(gain));
-  assert.equal(gain.scroll,target.scroll);
-  assert.deepEqual(gain.messages,['+1 XP. Afinidade: Afeto e Aventura.']);
+  assert(gain.visible&&gain.focused&&gain.controlVisible&&!gain.horizontal,JSON.stringify(gain));
+  assert.equal(gain.bodyScroll,0,'body mantém rolagem zero');
+  // Subpixel alignment and Chromium's touch/scroll anchoring can shift the drawing by under 2 CSS px.
+  assert(Math.abs(gain.top-target.top)<=2,JSON.stringify({target:target.top,actual:gain.top,width,enlarged}));
+  assert.deepEqual(gain.messages,['+1 XP. Afinidade: Afeto e Aventura.'+(enlarged?' Somente nesta sessão.':'')]);
   assert.match(gain.care,/pulou/i);
   assert.equal((await readEvolution()).xp,60);
+  if(enlarged){
+   assert.match(gain.session,/somente nesta sessão/i);
+   assert(gain.unchanged,'save concorrente preservado');
+  }
  }
- console.log('Feedback dentro do viewport e um anúncio após toque no Jardim em 320/390/430 px');
+ for(const width of [320,390,430]){
+  await verifyScrolledGain(width,false);
+  await verifyScrolledGain(width,true);
+ }
+ await send('Emulation.setSafeAreaInsetsOverride',{insets:{top:0,left:0,right:0,bottom:0}});
+ console.log('Feedback padrão/ampliado, foco, insets e um anúncio após toque em 320/390/430 px');
 
  const legacyKeys=[store,'slime_pet_liz_v33','slime_pet_virtual_v32','slime_pet_virtual_v31',
   'slime_pet_virtual_v30','slime_pet_virtual_v19','patch_guardiao_mobile_0_4'];
@@ -126,6 +164,7 @@ try{
   await evaluate('evolutionButton.click()');
   assert.equal(await evaluate('document.querySelectorAll("#evolution-options button").length'),6);
   await evaluate('document.querySelector("[data-form=adulto_sonho]").click()');
+  await expectPersistedForm('adulto_sonho');
   await navigate('Page.reload');
   assert.equal((await readEvolution()).form,'adulto_sonho');
   assert.equal(await evaluate('evolutionButton.hidden'),true);
@@ -156,6 +195,7 @@ try{
  await evaluate('evolutionButton.click()');
  assert.deepEqual(await options(),['adulto_agua','misto_docura_agua']);
  await evaluate('document.querySelector("[data-form=misto_docura_agua]").click()');
+ await expectPersistedForm('misto_docura_agua');
  await navigate('Page.reload');
  assert.equal((await readEvolution()).form,'misto_docura_agua');
  assert.equal(await evaluate('currentScreen'),'care');
