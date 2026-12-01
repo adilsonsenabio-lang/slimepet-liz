@@ -35,3 +35,6 @@ Plano de evolução aprovado como objetivo pelo proprietário, registrado no ép
 
 ## 30/11/2026 — Revisão Head Coach
 - #1 e #3 aceitas para continuidade; #5 concluída, #6 autorizada. PRs #8 e #9 autorizados pelo proprietário; preservados ambos os relatórios. Diferença de hash entre plataformas permanece em investigação; Android físico pendente. Nenhuma alteração funcional neste PR.
+
+## 01/12/2026 — Organização V6 autorizada pelo proprietário
+Head Coach assume conceitos, direção artística e contratos #17/#23; Work produção artística e validação; Codex engenharia. Antigos executores Criativo e ChatGPT-EXEC deixam de ser elegíveis somente neste repo. Seis idles aprovados no PR #25, não integrados; M2 #27/#30 aguarda reteste instrumentado #28. Piloto complexo limitado antes de lote maior; aprovação artística/merge/publicação continuam com proprietário. Issues e épico #2 são a fonte de estado atual; sem alteração de runtime, automação compartilhada ou outro projeto.
