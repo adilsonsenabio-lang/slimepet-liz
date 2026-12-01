@@ -3831,7 +3831,7 @@ function resumeGameLoop(){
  startGameLoop();
 }
 const evolutionDialog=$('evolution-dialog'), evolutionButton=$('evolution-open');
-const evolutionGain=$('evolution-gain');
+const evolutionGain=$('evolution-gain'), evolutionAnnouncement=$('evolution-gain-announcement');
 let evolutionGainTimer=null, lastEvolutionGain=-Infinity, lastEvolutionAudio=-Infinity,
  lastEvolutionHaptic=-Infinity, trustedEvolutionGesture=null;
 document.addEventListener('click',event=>{
@@ -3845,6 +3845,7 @@ function clearEvolutionGain(){
  if(evolutionGainTimer!==null)clearTimeout(evolutionGainTimer);
  evolutionGainTimer=null;
  evolutionGain.hidden=true;
+ evolutionAnnouncement.textContent='';
 }
 function playEvolutionFeedback(saved){
  if(!saved||document.hidden||!trustedEvolutionGesture?.eventPhase)return;
@@ -3881,6 +3882,11 @@ function showEvolutionGain(gain,saved){
   entries.push(session);
  }
  evolutionGain.replaceChildren(...entries);
+ const announcement=[];
+ if(gain.xp)announcement.push('+'+gain.xp+' XP');
+ if(gain.affinities.length)announcement.push('Afinidade: '+gain.affinities.map(({name})=>name).join(' e '));
+ if(!saved)announcement.push('Somente nesta sessão');
+ evolutionAnnouncement.textContent=announcement.join('. ')+'.';
  evolutionGain.classList.toggle('static',reducedMotion.matches);
  evolutionGain.hidden=false;
  evolutionGainTimer=setTimeout(clearEvolutionGain,600);

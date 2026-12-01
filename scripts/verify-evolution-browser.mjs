@@ -76,6 +76,43 @@ try{
  await send('Network.emulateNetworkConditions',{offline:true,latency:0,downloadThroughput:0,uploadThroughput:0});
  await navigate('Page.navigate',{url:file});
 
+ for(const width of [320,390,430]){
+  await send('Emulation.setDeviceMetricsOverride',{width,height:844,deviceScaleFactor:1,mobile:true});
+  await send('Emulation.setTouchEmulationEnabled',{enabled:true});
+  await seed({[store]:JSON.stringify(fixture({stage:'bebe',xp:59}))});
+  await evaluate('setScreen("garden",true)');
+  const target=await evaluate(`(()=>{
+   const button=document.querySelector('[data-action=pulo]');
+   button.scrollIntoView({block:'center',behavior:'instant'});
+   button.focus({preventScroll:true});
+   window.gainMessages=[];
+   const announcement=document.getElementById('evolution-gain-announcement');
+   new MutationObserver(()=>{if(announcement.textContent)gainMessages.push(announcement.textContent);})
+    .observe(announcement,{childList:true,characterData:true,subtree:true});
+   const rect=button.getBoundingClientRect();
+   return {x:rect.left+rect.width/2,y:rect.top+rect.height/2,scroll:document.querySelector('main').scrollTop};
+  })()`);
+  assert(target.scroll>0,'rolagem no Jardim');
+  await send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:target.x,y:target.y}]});
+  await send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  const gain=await evaluate(`(()=>{
+   const chip=document.getElementById('evolution-gain').getBoundingClientRect();
+   const main=document.querySelector('main'),nav=document.querySelector('nav').getBoundingClientRect();
+   return {visible:!document.getElementById('evolution-gain').hidden
+      &&chip.top>=main.getBoundingClientRect().bottom&&chip.bottom<=nav.top
+      &&chip.left>=0&&chip.right<=innerWidth&&chip.bottom<=innerHeight,
+    scroll:main.scrollTop,focused:document.activeElement.matches('[data-action=pulo]'),
+    horizontal:main.scrollWidth>main.clientWidth, messages:gainMessages,
+    care:document.getElementById('feedback').textContent};
+  })()`);
+  assert(gain.visible && gain.focused && !gain.horizontal,JSON.stringify(gain));
+  assert.equal(gain.scroll,target.scroll);
+  assert.deepEqual(gain.messages,['+1 XP. Afinidade: Afeto e Aventura.']);
+  assert.match(gain.care,/pulou/i);
+  assert.equal((await readEvolution()).xp,60);
+ }
+ console.log('Feedback dentro do viewport e um anúncio após toque no Jardim em 320/390/430 px');
+
  const legacyKeys=[store,'slime_pet_liz_v33','slime_pet_virtual_v32','slime_pet_virtual_v31',
   'slime_pet_virtual_v30','slime_pet_virtual_v19','patch_guardiao_mobile_0_4'];
  for(const key of legacyKeys){

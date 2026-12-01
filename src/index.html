@@ -21,7 +21,6 @@
  <small id="evolution-art" hidden>Arte provisória</small>
  <button id="evolution-open" type="button" hidden>✨ Escolher forma</button>
 </div>
-<div class="evolution-feedback-area" aria-hidden="true"><div id="evolution-gain" hidden></div></div>
 <details class="evolution-feedback-options">
  <summary>Retorno da evolução</summary>
  <button id="feedback-audio" type="button" aria-pressed="false">Som do progresso</button>
@@ -59,9 +58,13 @@
  <div class="sectionTitle"><b>Limbo</b><span>Toque no vórtice</span></div>
 </section>
 </main>
+<footer class="game-footer">
+<div class="evolution-feedback-area" aria-hidden="true"><div id="evolution-gain" hidden></div></div>
+<div id="evolution-gain-announcement" class="evolution-announcement" role="status" aria-atomic="true"></div>
 <nav class="bottomnav" aria-label="Telas do jogo">
 <button class="nav selected" type="button" data-screen="care"><span class="symbol">🏠</span>Cuidar</button>
 <button class="nav" type="button" data-screen="garden"><span class="symbol">🌿</span>Jardim</button>
 <button class="nav" type="button" data-screen="evolve"><span class="symbol">🌀</span>Limbo</button>
 </nav>
+</footer>
 <script src="collision.js"></script><script src="fauna-timers.js"></script><script src="evolution.js"></script><script src="slimepet.js"></script></body></html>
