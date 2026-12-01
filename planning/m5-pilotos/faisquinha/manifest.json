@@ -1,0 +1,37 @@
+{
+  "id": "crianca_aventura",
+  "name": "Faisquinha",
+  "action": "idle",
+  "status": "piloto",
+  "path": "faisquinha_idle.png",
+  "preview": "faisquinha_idle.gif",
+  "width": 2560,
+  "height": 128,
+  "frameWidth": 128,
+  "frameHeight": 128,
+  "frames": 20,
+  "columns": 20,
+  "rows": 1,
+  "fps": 10,
+  "loop": true,
+  "anchor": {
+    "x": 64,
+    "y": 102,
+    "convention": "Último pixel opaco do corpo, coordenadas a partir de zero."
+  },
+  "palette": {
+    "source": "Guia conceitual M5 e tons auxiliares originais deste piloto.",
+    "colors": [
+      "#74462D",
+      "#C77B36",
+      "#F4B64E",
+      "#FFE28B",
+      "#FFF6D3",
+      "#E87B65",
+      "#553238",
+      "#ED9C39",
+      "#FFD166"
+    ]
+  },
+  "timing": "A silhueta antecipa uma faísca, estica num impulso curto e retorna com a base sempre no chão."
+}
