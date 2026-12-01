@@ -66,13 +66,15 @@ test('novas preferências são opt-in e preservam opções existentes',()=>{
 
 test('efeitos limitados, sem pulso em sessão não salva, reduzida ou sem gesto',()=>{
  const game=readFileSync(new URL('../src/slimepet.js',import.meta.url),'utf8');
- const fixture=game.slice(game.indexOf("const evolutionGain=$('evolution-gain');"),game.indexOf('function renderEvolution(){'));
+ const fixture=game.slice(game.indexOf("const evolutionGain=$('evolution-gain')"),game.indexOf('function renderEvolution(){'));
+ const announcements=[];
+ const live={set textContent(text){if(text)announcements.push(text);}};
  const classList={toggle:(name,value)=>{classList[name]=value;}};
  const container={hidden:true,classList,replaceChildren(...items){this.items=items;}};
  const timers=new Map(), pulses=[], sounds=[];
  let now=0, nextTimer=0, trustedClick;
  const context={
-  $:()=>container,
+  $:id=>id==='evolution-gain-announcement'?live:container,
   document:{hidden:false,createElement:()=>({style:{}}),addEventListener:(_,handler)=>{trustedClick=handler;}},
   state:{accessibility:{feedbackAudio:true,feedbackHaptics:true}},
   evolutionDialog:{open:false},
@@ -91,6 +93,9 @@ test('efeitos limitados, sem pulso em sessão não salva, reduzida ou sem gesto'
  trustedClick(event);
  show(positive,false);
  assert.deepEqual(container.items.map(x=>x.textContent),['💧 Água','Nesta sessão']);
+ assert.deepEqual(announcements,['Afinidade: Água. Somente nesta sessão.']);
+ show(positive,false);
+ assert.equal(announcements.length,1);
  assert.equal(sounds.length+pulses.length,0);
  clear();
  for(let index=1;index<=30;index++){
@@ -119,4 +124,14 @@ test('efeitos limitados, sem pulso em sessão não salva, reduzida ou sem gesto'
  now=15000;
  show(positive,true);
  assert(container.hidden);
+ assert(!announcements.some(text=>text.includes('0 XP')));
+ context.document.hidden=false;
+ context.evolutionDialog.open=true;
+ show(positive,true);
+ assert(container.hidden);
+ const before=announcements.length;
+ context.evolutionDialog.open=false;
+ show({xp:1,affinities:[]},true);
+ assert.equal(announcements.length,before+1);
+ assert.equal(announcements.at(-1),'+1 XP.');
 });
