@@ -1,0 +1,37 @@
+{
+  "id": "crianca_sonho",
+  "name": "Lunazinha",
+  "action": "idle",
+  "status": "piloto",
+  "path": "lunazinha_idle.png",
+  "preview": "lunazinha_idle.gif",
+  "width": 2560,
+  "height": 128,
+  "frameWidth": 128,
+  "frameHeight": 128,
+  "frames": 20,
+  "columns": 20,
+  "rows": 1,
+  "fps": 10,
+  "loop": true,
+  "anchor": {
+    "x": 64,
+    "y": 102,
+    "convention": "Último pixel opaco do corpo, coordenadas a partir de zero."
+  },
+  "palette": {
+    "source": "Guia conceitual M5 e tons auxiliares originais deste piloto.",
+    "colors": [
+      "#44376C",
+      "#7560AA",
+      "#A99AE2",
+      "#D6C9F8",
+      "#F9F3FF",
+      "#F7D98A",
+      "#322A60",
+      "#8C7CC7",
+      "#BDABEE"
+    ]
+  },
+  "timing": "O crescente alonga lentamente. A estrela presa à ponta acompanha o arco e os olhos relaxam."
+}
