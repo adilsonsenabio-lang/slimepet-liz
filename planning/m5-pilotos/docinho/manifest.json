@@ -1,0 +1,37 @@
+{
+  "id": "crianca_docura",
+  "name": "Docinho",
+  "action": "idle",
+  "status": "piloto",
+  "path": "docinho_idle.png",
+  "preview": "docinho_idle.gif",
+  "width": 2560,
+  "height": 128,
+  "frameWidth": 128,
+  "frameHeight": 128,
+  "frames": 20,
+  "columns": 20,
+  "rows": 1,
+  "fps": 10,
+  "loop": true,
+  "anchor": {
+    "x": 64,
+    "y": 102,
+    "convention": "Último pixel opaco do corpo, coordenadas a partir de zero."
+  },
+  "palette": {
+    "source": "Guia conceitual M5 e tons auxiliares originais deste piloto.",
+    "colors": [
+      "#743D59",
+      "#C76C91",
+      "#F3A9B8",
+      "#FFD5D5",
+      "#FFF4E9",
+      "#A66BCE",
+      "#512D4B",
+      "#EA86A8",
+      "#C9A1EF"
+    ]
+  },
+  "timing": "Glacê se inclina quando o corpo amassa, balança no retorno e pisca em dois estágios."
+}
