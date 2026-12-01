@@ -1,0 +1,252 @@
+{
+  "id": "crianca_natureza",
+  "name": "Brotinho",
+  "status": "piloto",
+  "action": "pulo",
+  "path": "brotinho_pulo.png",
+  "preview": "brotinho_pulo.gif",
+  "width": 2560,
+  "height": 128,
+  "frames": 20,
+  "frameWidth": 128,
+  "frameHeight": 128,
+  "columns": 20,
+  "rows": 1,
+  "fps": 10,
+  "frameDurationMs": 100,
+  "loop": false,
+  "previewLoop": true,
+  "anchor": {
+    "x": 64,
+    "y": 102
+  },
+  "timing": {
+    "1–5": "antecipação",
+    "6–8": "impulso",
+    "9–12": "subida e ápice",
+    "13–16": "descida",
+    "17–20": "contato, rebote e repouso"
+  },
+  "timingRationale": "100 ms por pose, com duas células de ápice e pouso curto, separa subida e recuperação.",
+  "palette": {
+    "source": "Idle Brotinho aprovado no PR #25.",
+    "bodyColors": [
+      "#294B38",
+      "#478A50",
+      "#79C96B",
+      "#B6E69A",
+      "#F0FFD8",
+      "#E5B65B",
+      "#20392F",
+      "#58A965",
+      "#96D178",
+      "#D7F2A7",
+      "#F3B194",
+      "#A86B43"
+    ],
+    "propColors": []
+  },
+  "integration": "A elevação é desenhada na célula. Ao integrar, usar y102 como origem e não aplicar elevação adicional ao corpo; a sombra é efeito separado. O runtime já mapeia brincar para pulo.",
+  "cells": [
+    {
+      "cell": 1,
+      "bodyBox": [
+        26,
+        38,
+        77,
+        65
+      ],
+      "liftPx": 0
+    },
+    {
+      "cell": 2,
+      "bodyBox": [
+        25,
+        40,
+        79,
+        63
+      ],
+      "liftPx": 0
+    },
+    {
+      "cell": 3,
+      "bodyBox": [
+        25,
+        43,
+        79,
+        60
+      ],
+      "liftPx": 0
+    },
+    {
+      "cell": 4,
+      "bodyBox": [
+        23,
+        46,
+        83,
+        57
+      ],
+      "liftPx": 0
+    },
+    {
+      "cell": 5,
+      "bodyBox": [
+        22,
+        47,
+        85,
+        56
+      ],
+      "liftPx": 0
+    },
+    {
+      "cell": 6,
+      "bodyBox": [
+        24,
+        43,
+        81,
+        60
+      ],
+      "liftPx": 0
+    },
+    {
+      "cell": 7,
+      "bodyBox": [
+        27,
+        33,
+        75,
+        68
+      ],
+      "liftPx": 2
+    },
+    {
+      "cell": 8,
+      "bodyBox": [
+        29,
+        30,
+        71,
+        67
+      ],
+      "liftPx": 6
+    },
+    {
+      "cell": 9,
+      "bodyBox": [
+        29,
+        25,
+        71,
+        66
+      ],
+      "liftPx": 12
+    },
+    {
+      "cell": 10,
+      "bodyBox": [
+        28,
+        20,
+        73,
+        66
+      ],
+      "liftPx": 17
+    },
+    {
+      "cell": 11,
+      "bodyBox": [
+        27,
+        18,
+        75,
+        65
+      ],
+      "liftPx": 20
+    },
+    {
+      "cell": 12,
+      "bodyBox": [
+        26,
+        19,
+        77,
+        64
+      ],
+      "liftPx": 20
+    },
+    {
+      "cell": 13,
+      "bodyBox": [
+        26,
+        21,
+        77,
+        64
+      ],
+      "liftPx": 18
+    },
+    {
+      "cell": 14,
+      "bodyBox": [
+        28,
+        26,
+        73,
+        64
+      ],
+      "liftPx": 13
+    },
+    {
+      "cell": 15,
+      "bodyBox": [
+        28,
+        31,
+        73,
+        65
+      ],
+      "liftPx": 7
+    },
+    {
+      "cell": 16,
+      "bodyBox": [
+        27,
+        35,
+        75,
+        66
+      ],
+      "liftPx": 2
+    },
+    {
+      "cell": 17,
+      "bodyBox": [
+        22,
+        46,
+        85,
+        57
+      ],
+      "liftPx": 0
+    },
+    {
+      "cell": 18,
+      "bodyBox": [
+        23,
+        43,
+        83,
+        60
+      ],
+      "liftPx": 0
+    },
+    {
+      "cell": 19,
+      "bodyBox": [
+        25,
+        39,
+        79,
+        64
+      ],
+      "liftPx": 0
+    },
+    {
+      "cell": 20,
+      "bodyBox": [
+        26,
+        38,
+        77,
+        65
+      ],
+      "liftPx": 0
+    }
+  ]
+}
