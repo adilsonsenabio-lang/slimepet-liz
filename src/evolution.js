@@ -144,6 +144,28 @@ const Evolution=(()=>{
   if(!e.evolutionSeen.includes(e.stage))e.evolutionSeen.push(e.stage);
   return true;
  }
+ const FEEDBACK_AFFINITIES=Object.freeze(WHEEL.map((key,index)=>Object.freeze({
+  key,icon:ICONS[index],color:COLORS[index],name:['Natureza','Doçura','Água','Afeto','Sonho','Aventura'][index]
+ })));
+ function progress(e){
+  if(e.stage==='adulto')return null;
+  const start=e.stage==='crianca'?THRESHOLDS.crianca:THRESHOLDS.bebe;
+  const end=e.stage==='crianca'?THRESHOLDS.adulto:THRESHOLDS.crianca;
+  return {value:Math.max(0,Math.min(end-start,nonnegative(e.xp)-start)),max:end-start};
+ }
+ function gainBetween(before,after){
+  const xp=Math.max(0,nonnegative(after.xp)-nonnegative(before.xp));
+  const affinities=FEEDBACK_AFFINITIES.filter(({key})=>
+   nonnegative(after.affinity[key])>nonnegative(before.affinity[key])).slice(0,2).map(item=>({
+    ...item,points:nonnegative(after.affinity[item.key])-nonnegative(before.affinity[item.key])
+   }));
+  return xp||affinities.length?{xp,affinities}:null;
+ }
+ function normalizeAccessibility(raw){
+  return {...(raw&&typeof raw==='object'&&!Array.isArray(raw)?raw:{}),
+   reducedMotion:raw?.reducedMotion===true,softAudio:raw?.softAudio!==false,
+   feedbackAudio:raw?.feedbackAudio===true,feedbackHaptics:raw?.feedbackHaptics===true};
+ }
  return Object.freeze({THRESHOLDS,FORMS,AFFINITY_RULES,XP_DAILY_LIMIT,ACTION_DAILY_LIMIT,
-  normalize,credit,choices,open,select,mixedForm});
+  normalize,credit,choices,open,select,mixedForm,progress,gainBetween,normalizeAccessibility});
 })();

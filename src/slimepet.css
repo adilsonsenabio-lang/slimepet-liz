@@ -116,3 +116,16 @@ header{display:flex;align-items:center;justify-content:space-between;gap:8px;mar
 #evolution-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 #evolution-options button{min-height:68px;overflow-wrap:anywhere}
 #evolution-options button span{display:block;font-size:1.45rem}
+
+.evolution-progress-group{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12px;color:#cde6df}
+#evolution-progress{inline-size:90px;block-size:12px;accent-color:#91dfb2}
+.evolution-feedback-area{position:relative;pointer-events:none}
+#evolution-gain:not([hidden]){position:absolute;inset-inline-start:0;inset-block-end:100%;z-index:1;display:flex;flex-wrap:wrap;gap:4px 9px;max-inline-size:100%;padding:5px 8px;border-radius:8px;background:#182843;color:#f7f6ff;font-size:12px;animation:evolution-gain-in .16s ease-out}
+#evolution-gain.static{animation:none}
+@keyframes evolution-gain-in{from{opacity:.65;transform:translateY(3px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){#evolution-gain:not([hidden]){animation:none}}
+.evolution-feedback-options{margin:0 0 8px;color:#cde6df;font-size:12px}
+.evolution-feedback-options summary,.evolution-feedback-options button{min-height:44px}
+.evolution-feedback-options summary{padding-block:12px}
+.evolution-feedback-options button[aria-pressed="true"]{border-color:#91dfb2;background:#254631;color:#f3fff5}
+.evolution-feedback-options :focus-visible{outline:2px solid #91dfb2;outline-offset:2px}
