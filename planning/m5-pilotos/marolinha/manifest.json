@@ -1,0 +1,37 @@
+{
+  "id": "crianca_agua",
+  "name": "Marolinha",
+  "action": "idle",
+  "status": "piloto",
+  "path": "marolinha_idle.png",
+  "preview": "marolinha_idle.gif",
+  "width": 2560,
+  "height": 128,
+  "frameWidth": 128,
+  "frameHeight": 128,
+  "frames": 20,
+  "columns": 20,
+  "rows": 1,
+  "fps": 10,
+  "loop": true,
+  "anchor": {
+    "x": 64,
+    "y": 102,
+    "convention": "Último pixel opaco do corpo, coordenadas a partir de zero."
+  },
+  "palette": {
+    "source": "Guia conceitual M5 e tons auxiliares originais deste piloto.",
+    "colors": [
+      "#244D78",
+      "#377EB8",
+      "#65C9E6",
+      "#A8ECF4",
+      "#F0FFFF",
+      "#D3B9F4",
+      "#203A66",
+      "#49A9D7",
+      "#8BDBEE"
+    ]
+  },
+  "timing": "A crista enrola e relaxa. O brilho da onda se desloca na superfície e a face volta ao neutro."
+}

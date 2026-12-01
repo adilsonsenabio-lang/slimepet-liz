@@ -1,0 +1,37 @@
+{
+  "id": "crianca_afeto",
+  "name": "Coraçãozinho",
+  "action": "idle",
+  "status": "piloto",
+  "path": "coracaozinho_idle.png",
+  "preview": "coracaozinho_idle.gif",
+  "width": 2560,
+  "height": 128,
+  "frameWidth": 128,
+  "frameHeight": 128,
+  "frames": 20,
+  "columns": 20,
+  "rows": 1,
+  "fps": 10,
+  "loop": true,
+  "anchor": {
+    "x": 64,
+    "y": 102,
+    "convention": "Último pixel opaco do corpo, coordenadas a partir de zero."
+  },
+  "palette": {
+    "source": "Guia conceitual M5 e tons auxiliares originais deste piloto.",
+    "colors": [
+      "#793B65",
+      "#B85A8A",
+      "#EA87AC",
+      "#FFC0D3",
+      "#FFF0F4",
+      "#F5C56B",
+      "#542951",
+      "#D871A1",
+      "#FFDAEF"
+    ]
+  },
+  "timing": "As duas metades do coração se abrem em dois pulsos suaves. Os olhos fecham juntos no repouso."
+}
