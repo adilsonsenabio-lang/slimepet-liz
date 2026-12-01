@@ -104,3 +104,15 @@ header{display:flex;align-items:center;justify-content:space-between;gap:8px;mar
 .faunaToggle[aria-pressed="false"]{background:#263b40;border-color:#587579;color:#cfddda}
 .faunaToggle:focus-visible{outline:2px solid #b6f5c8;outline-offset:1px}
 .faunaIcon{display:inline-block;width:27px;height:21px;flex:none;background-size:540px 21px;image-rendering:pixelated}
+
+.evolution-strip{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:8px 0}
+#evolution-art{color:#c7eadf}
+#evolution-open{margin-inline-start:auto}
+#evolution-open,#evolution-dialog button{min-height:44px;border:1px solid #8fbcb0;border-radius:12px;background:#2d554e;color:#f0fff5;padding:7px 10px;font:inherit;cursor:pointer}
+#evolution-dialog{width:min(380px,calc(100% - 24px));box-sizing:border-box;max-height:calc(100% - 24px);overflow:auto;background:#203c41;color:#f0fff5;border:1px solid #8fbcb0;border-radius:16px;padding:14px}
+#evolution-dialog::backdrop{background:#102d36bb}
+#evolution-dialog h2{font-size:1.2rem;margin:0 0 12px}
+#evolution-dialog form{margin-top:12px}
+#evolution-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#evolution-options button{min-height:68px;overflow-wrap:anywhere}
+#evolution-options button span{display:block;font-size:1.45rem}

@@ -32,11 +32,10 @@ const GAME_CLOCK=Object.freeze({
 });
 const SCENES=Object.freeze(['care','garden','evolve']);
 const STAGES=[
- {id:'bebe',name:'Bebê',xp:0,scale:{care:2.04,garden:1.58,evolve:2.48},prefix:'bebe_',phrase:'Seu slime chegou!',unlocks:[],aura:null},
- {id:'jovem',name:'Jovem',xp:60,scale:{care:2.20,garden:1.72,evolve:2.57},prefix:'jovem_',phrase:'Seu slime evoluiu para Jovem!',unlocks:[],aura:'#91EBD7'},
- {id:'adulto',name:'Adulto',xp:180,scale:{care:2.38,garden:1.88,evolve:2.68},prefix:'adulto_',phrase:'Seu slime evoluiu para Adulto!',unlocks:[],aura:'#FFDB86'}
+ {id:'bebe',scale:{care:2.04,garden:1.58,evolve:2.48}},
+ {id:'crianca',scale:{care:2.20,garden:1.72,evolve:2.57}},
+ {id:'adulto',scale:{care:2.38,garden:1.88,evolve:2.68}}
 ];
-const STAGE_SPRITE_MANIFEST={bebe:{},jovem:{},adulto:{}};
 const FRIEND_REACTIONS={
  coelho:{anim:'feliz',happiness:3,text:'🐇 O slime brincou com o coelhinho!'},
  passarinho:{anim:'curioso',happiness:2,text:'🐦 O slime ouviu o passarinho cantar!'},
@@ -45,7 +44,6 @@ const FRIEND_REACTIONS={
  beijaflor:{anim:'curioso',happiness:2,text:'👀 O slime acompanhou o voo do beija-flor!'}
 };
 const FRIEND_DAILY_LIMIT=8,FRIEND_SPECIES_COOLDOWN=10*60000;
-const MAX_BOND_UNITS=Number.MAX_SAFE_INTEGER;
 
 // Sons do jogo offline. Se o navegador exigir interação, tente novamente no primeiro toque.
 const WOLF_HOWL_SOURCE='../assets_audios/uivo_lobo.mp3';
@@ -290,12 +288,6 @@ function readCurrentSave(){
  unreadableSave=true;
  return null;
 }
-function stageIndex(id){return STAGES.findIndex(stage=>stage.id===id);}
-function stageForXp(xp){
- let stage=STAGES[0];
- for(const candidate of STAGES){if(xp>=candidate.xp)stage=candidate;}
- return stage;
-}
 function localDay(now){
  const day=new Date(now);
  return [day.getFullYear(),String(day.getMonth()+1).padStart(2,'0'),String(day.getDate()).padStart(2,'0')].join('-');
@@ -308,22 +300,10 @@ function normalizeFauna(raw){
   if(Number.isFinite(time)&&time>0)speciesRewardAt[kind]=time;
  }
  const presentes=Object.fromEntries(Object.entries(raw?.presentes??{}).filter(([,present])=>present===false));
- return {presentes,rewardDay:day,dailyHappiness:Number.isFinite(raw?.dailyHappiness)?clamp(raw.dailyHappiness,0,FRIEND_DAILY_LIMIT):0,speciesRewardAt};
+ return {...raw,presentes,rewardDay:day,dailyHappiness:Number.isFinite(raw?.dailyHappiness)?clamp(raw.dailyHappiness,0,FRIEND_DAILY_LIMIT):0,speciesRewardAt};
 }
 function normalizeEvolution(raw){
- const savedIndex=Math.max(0,stageIndex(raw?.stage));
- const rawXp=Number(raw?.xp),rawDaily=Number(raw?.dailyXp);
- const xp=clamp(Number.isFinite(rawXp)?rawXp:0,STAGES[savedIndex].xp,MAX_BOND_UNITS/3);
- const stage=stageForXp(xp);
- const seen=new Set(Array.isArray(raw?.evolutionSeen)?raw.evolutionSeen:[]);
- const cooldowns={};
- for(const key of Object.keys(raw?.cooldowns||{})){
-  const until=raw.cooldowns[key];
-  if(/^(garden|visitor):[a-z_]+$/.test(key)&&Number.isFinite(until)&&until>GAME_CLOCK.wallNow())cooldowns[key]=until;
- }
- return {xp,stage:stage.id,evolutionSeen:STAGES.filter(s=>s.xp<=stage.xp&&(s.xp===0||seen.has(s.id))).map(s=>s.id),
-  dailyXp:Number.isFinite(rawDaily)?clamp(rawDaily,0,MAX_BOND_UNITS/3):0,
-  lastDay:typeof raw?.lastDay==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(raw.lastDay)?raw.lastDay:localDay(GAME_CLOCK.wallNow()),cooldowns};
+ return Evolution.normalize(raw,localDay(GAME_CLOCK.wallNow()));
 }
 function writeCurrentSave(value){
  try{
@@ -372,17 +352,24 @@ function normalizeHealth(raw){
  return h;
 }
 function loadSave(){
- const v34=readCurrentSave();
- const v33=!v34?safeLoad(V33_STORE):null;
- const v32=!v34&&!v33?safeLoad(V32_STORE):null;
- const v31=!v34&&!v33&&!v32?safeLoad(V31_STORE):null;
- const current=v34||(hasSavedStats(v33)?v33:null)||(hasSavedStats(v32)?v32:null)||(hasSavedStats(v31)?v31:null);
+ let current=readCurrentSave(), migratedFrom=null;
+ if(!current){
+  for(const [key,flag] of [[V33_STORE,'migratedFromV33'],[V32_STORE,'migratedFromV32'],[V31_STORE,'migratedFromV31']]){
+   const legacy=safeLoad(key);
+   if(!hasSavedStats(legacy))continue;
+   current=legacy;
+   migratedFrom=flag;
+   break;
+  }
+ }
  if(current){
   const v={...current,version:36,stats:{...DEFAULT,...current.stats},healthSystem:normalizeHealth(current.healthSystem),
    evolution:normalizeEvolution(current?.evolution),fauna:normalizeFauna(current?.fauna)};
-  if(!v34)v.migratedFromV33=Boolean(v33);
-  if(!v34&&!v33)v.migratedFromV32=Boolean(v32);
-  if(!v34&&!v33&&!v32)v.migratedFromV31=true;
+  if(migratedFrom){
+   v.migratedFromV33=migratedFrom==='migratedFromV33';
+   v.migratedFromV32=migratedFrom==='migratedFromV32';
+   v.migratedFromV31=migratedFrom==='migratedFromV31';
+  }
   for(const k of Object.keys(DEFAULT)){
    const value=Number(v.stats[k]);
    v.stats[k]=Number.isFinite(value)?clamp(value):DEFAULT[k];
@@ -395,14 +382,14 @@ function loadSave(){
   for(const k of Object.keys(DEFAULT))if(Number.isFinite(Number(v30.stats[k])))stats[k]=clamp(Number(v30.stats[k]));
   const h=normalizeHealth(v30.healthSystem);
   if(h.status==='healthy'&&stats.saude<40)stats.saude=70; // old passive-damage migration
-  return {stats,x:v30.x??355,sunEpoch:v30.sunEpoch||GAME_CLOCK.wallNow(),time:GAME_CLOCK.wallNow(),visits:v30.visits||0,healthSystem:h,version:36,evolution:normalizeEvolution(),fauna:normalizeFauna(),migratedFromV30:true};
+  return {...v30,stats:{...v30.stats,...stats},x:v30.x??355,sunEpoch:v30.sunEpoch||GAME_CLOCK.wallNow(),time:GAME_CLOCK.wallNow(),visits:v30.visits||0,healthSystem:h,version:36,evolution:normalizeEvolution(v30.evolution),fauna:normalizeFauna(v30.fauna),migratedFromV30:true};
  }
  const v19=safeLoad(PREVIOUS_V19_STORE);
  const old=hasSavedStats(v19)?v19:safeLoad(LEGACY_STORE);
  if(hasSavedStats(old)){
   const stats={...DEFAULT};for(const k of Object.keys(DEFAULT))if(Number.isFinite(Number(old.stats[k])))stats[k]=clamp(Number(old.stats[k]));
   stats.saude=Math.max(75,stats.saude);
-  return {stats,x:old.x??355,sunEpoch:old.sunEpoch||GAME_CLOCK.wallNow(),time:GAME_CLOCK.wallNow(),visits:old.visits||0,healthSystem:normalizeHealth(null),version:36,evolution:normalizeEvolution(),fauna:normalizeFauna(),migratedFromV19:true};
+  return {...old,stats:{...old.stats,...stats},x:old.x??355,sunEpoch:old.sunEpoch||GAME_CLOCK.wallNow(),time:GAME_CLOCK.wallNow(),visits:old.visits||0,healthSystem:normalizeHealth(old.healthSystem),version:36,evolution:normalizeEvolution(old.evolution),fauna:normalizeFauna(old.fauna),migratedFromV19:true};
  }
  return {stats:{...DEFAULT},x:355,sunEpoch:GAME_CLOCK.wallNow(),time:GAME_CLOCK.wallNow(),visits:0,healthSystem:normalizeHealth(null),version:36,evolution:normalizeEvolution(),fauna:normalizeFauna()};
 }
@@ -425,7 +412,7 @@ let state=loadSave(),lastUserAction=GAME_CLOCK.wallNow(),currentScreen='care';
 // Saves V41-R2 and older need no migration or destructive rewrite.
 state.needsMode=needsDifficulty(state.needsMode);
 state.accessibility={reducedMotion:state.accessibility?.reducedMotion===true,softAudio:state.accessibility?.softAudio!==false};
-function currentStage(){return stageForXp(state.evolution.xp);}
+function currentStage(){return STAGES.find(stage=>stage.id===state.evolution.stage);}
 let pet={x:clamp(Number.isFinite(Number(state.x??NaN))?Number(state.x):355,80,644),ground:440,act:'idle',frame:0,frameTime:0,moveStart:355,moveEnd:355,pending:null};
 const assets={actors:{},visitors:{},layers:[],effects:{},bg:null,gardenOcclusion:null,tub:null,casa_sala:null,casa_quarto:null,casa_cozinha:null,gardenExtra:null,voidBg:null,voidPulse:null,transHG:null,transGH:null,voidV25:null,rightTreeV26:null,ready:false};
 let sceneTime=0,lastAnimation=0,fx=null,task=null,moodText='😊 Contente',voidPulseStart=-1;
@@ -624,7 +611,13 @@ function renderNeeds(){
  }
  const m=mood();if(m!==moodText){moodText=m;$('mood').textContent=m;}
 }
-function applyStats(delta){for(const k in delta)if(k in state.stats)state.stats[k]=clamp(state.stats[k]+delta[k]);renderNeeds();save();}
+function creditEvolution(action,event){
+ if(action&&Evolution.credit(state.evolution,action,localDay(GAME_CLOCK.wallNow()),{event}))renderEvolution();
+}
+function applyStats(delta,action,event){
+ for(const k in delta)if(k in state.stats)state.stats[k]=clamp(state.stats[k]+delta[k]);
+ creditEvolution(action,event);renderNeeds();save();
+}
 
 const actionInfo={
  comer:{anim:'comer',delta:{fome:26,felicidade:3,energia:-4},text:'🍎 Buscou a maçã, comeu e gastou um pouco de energia.'},
@@ -640,6 +633,7 @@ const actionInfo={
 };
 function playAnim(a,manual=true){if(activeCareSequence&&manual&&!careAnimationOwner){setFeedback('💗 Um cuidado de cada vez!');return false;}if(!assets.actors[a]){setFeedback('Preparando as sprites...');return false;}
  petVisual.reaction=null;
+ pet.manualWalk=false;
  pet.act=a;pet.frame=0;pet.frameTime=0;pet.moveStart=pet.x;
  pet.moveEnd=clamp(pet.x+(a==='walk_direita'?63:a==='walk_esquerda'?-63:0),80,644);
  if(manual){lastUserAction=GAME_CLOCK.wallNow();task=null;}
@@ -716,13 +710,14 @@ function feedSlime(){
  if(tooSoon('comer',now))return;
  if(!canAct(4))return;
  if(!playAnim('comer',true))return;
- beginCareSequence('comer',now);
+ beginCareSequence('comer');
  petVisual.reaction='comer';
  SOUND.play('comer');recordCare('comer',now);
  const gain=Math.min(46,100-sat); // e.g., 78 + 46 = 100, unlike v28's unreachable ceiling.
  // Set before applyStats(), which persists the complete health state to the old save key.
  if(sat+gain>=100)h.lastFullFeedAt=now;
- applyStats({fome:gain,felicidade:2,energia:-4});
+ activeCareSequence.committed=true;state.pendingCare={...activeCareSequence};
+ applyStats({fome:gain,felicidade:2,energia:-4},'fruta',activeCareSequence.event);
  setFeedback(state.stats.fome>=99.9?'🍎 Barriguinha cheia!':'🍎 Que gostoso!');
  showCareCue('comer','accepted');
 }
@@ -748,7 +743,7 @@ function normalCare(key,now){
  if(!playAnim(info.anim,true))return;
  petVisual.reaction=key;
  SOUND.play(key);recordCare(key,now);
- applyStats(info.delta);setFeedback(info.text);
+ applyStats(info.delta,key);setFeedback(info.text);
  showCareCue(key,'accepted');
 }
 function treatSlime(){
@@ -800,7 +795,8 @@ function doAction(key){
  if(key==='curioso'&&currentScreen==='garden'){inspectMode=true;playAnim('curioso',true);SOUND.play('curioso');setFeedback('👀 Toque em uma árvore, flor, rocha, poça ou animal para observar!');return;}
  const info=actionInfo[key];if(!info||!canAct(Math.max(0,-(info.delta.energia||0))))return;
  if(!playAnim(info.anim,true))return;
- SOUND.play(key.startsWith('walk_')?'andar':key);applyStats(info.delta);setFeedback(info.text);
+ pet.manualWalk=key.startsWith('walk_');
+ SOUND.play(pet.manualWalk?'andar':key);applyStats(info.delta,key==='pulo'?'brincar':null);setFeedback(info.text);
 }
 
 // V41-R4: a single care director, driven by the existing animation loop.
@@ -808,12 +804,14 @@ function doAction(key){
 const CARE_DURATIONS=Object.freeze({comer:2300,banho:3000,dormir:Infinity});
 const SLEEP_APPROACH_MS=1050,SLEEP_LIE_MS=650,SLEEP_ENERGY_PER_MS=.0051,NIGHT_SLEEP_RATE=1.5;
 let careAnimationOwner=false;
+function newCareEvent(){return Array.from(crypto.getRandomValues(new Uint32Array(4)),part=>part.toString(16)).join('-');}
 function validSavedCare(raw){
  if(!raw||typeof raw!=='object'||!Object.hasOwn(CARE_DURATIONS,raw.key))return null;
  const elapsed=Number(raw.elapsed),fromX=Number(raw.fromX),toX=Number(raw.toX);
  if(!Number.isFinite(elapsed)||elapsed<0||elapsed>=CARE_DURATIONS[raw.key]||!Number.isFinite(fromX)||!Number.isFinite(toX))return null;
  return {key:raw.key,elapsed,fromX:clamp(fromX,80,644),toX:clamp(toX,80,644),
-  committed:!!raw.committed,room:raw.room==='quarto'?'quarto':null,scene:raw.scene==='garden'?'garden':'care'};
+  committed:!!raw.committed,event:typeof raw.event==='string'&&raw.event?raw.event:newCareEvent(),
+  room:raw.room==='quarto'?'quarto':null,scene:raw.scene==='garden'?'garden':'care'};
 }
 let activeCareSequence=validSavedCare(state.pendingCare);
 if(state.pendingCare&&!activeCareSequence)state.pendingCare=null;
@@ -827,12 +825,13 @@ function beginCareSequence(key){
  const fromX=pet.x;
  if(room){setCasaRoom('quarto',false);Casa.trigger('rest');}
  const toX=key==='dormir'&&currentScreen==='care'?clamp(105,80,644):fromX;
- activeCareSequence={key,elapsed:0,fromX,toX,committed:false,room,scene:currentScreen};
+ activeCareSequence={key,elapsed:0,fromX,toX,committed:false,event:newCareEvent(),room,scene:currentScreen};
  PersonalityMachine.onCareStart(key);
  if(key!=='comer'){
   careAnimationOwner=true;playAnim(key==='dormir'?'walk_esquerda':key,true);careAnimationOwner=false;
  }
- saveCareSnapshot();return true;
+ if(key!=='comer')saveCareSnapshot();
+ return true;
 }
 function cancelCareSequence(reason='interrupted'){
  const a=activeCareSequence;if(!a)return false;
@@ -844,14 +843,21 @@ function cancelCareSequence(reason='interrupted'){
  PersonalityMachine.onCareEnd('care-cancelled:'+reason);
  renderNeeds();save();return true;
 }
+function commitBath(a){
+ if(a.committed)return;
+ a.committed=true;state.pendingCare={...a};
+ if(state.evolution.lastCareEvent===a.event){save();return;}
+ applyStats(actionInfo.banho.delta,'banho',a.event);
+}
 function finishCareSequence(){
  const a=activeCareSequence;if(!a)return;
  if(a.key==='banho'&&!a.committed){
-  a.committed=true;state.pendingCare={...a};applyStats(actionInfo.banho.delta);
+  commitBath(a);
   setFeedback('✨ Limpinho e cheiroso!');
  }
  if(a.key==='dormir'){
   advanceNeeds();
+  if(state.stats.energia>=100&&!a.committed)creditEvolution('dormir',a.event);
   setFeedback('Energia cheia! O slime acordou.');
  }
  activeCareSequence=null;state.pendingCare=null;
@@ -882,7 +888,7 @@ function advanceCareSequence(deltaMs=0){
  }else if(a.key==='banho'){
   setCarePose('banho',p*9.8);petVisual.reaction='banho';
   if(a.elapsed>=2550&&!a.committed){
-   a.committed=true;state.pendingCare={...a};applyStats(actionInfo.banho.delta);
+   commitBath(a);
    setFeedback('🫧 Limpinho!');
   }
  }else{
@@ -1332,8 +1338,10 @@ function interactCasaSpot(s){
  const cx=(s.x+s.w/2)*W/100,cy=(s.y+s.h/2)*H/100;
  if(!canAct(1))return;
  lookAt={id:null,x:cx,y:cy,kind:'casa',until:GAME_CLOCK.wallNow()+3200};
- SOUND.play('curioso');playAnim('curioso',false);applyStats({felicidade:1,energia:-1});
- setFeedback(typeof s.text==='function'?s.text():s.text);save();
+ SOUND.play('curioso');
+ const accepted=playAnim('curioso',false);
+ applyStats({felicidade:1,energia:-1},accepted?'cenario':null);
+ setFeedback(typeof s.text==='function'?s.text():s.text);
 }
 function syncCasaButtons(){
  document.querySelectorAll('.roomBtn').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.room===Casa.getRoom())));
@@ -1358,21 +1366,28 @@ function continueTask(){if(!task)return;
   if(o.id!=='local'){
    fx={name:o.id,x:o.x,y:o.y,time:0};SOUND.play(o.id);
   }
-  applyStats({felicidade:6,energia:-3});setFeedback(o.text);return;
+  applyStats({felicidade:6,energia:-3},o.id==='local'?'andar':'cenario');setFeedback(o.text);return;
  }
  if(!playAnim(pet.x<task.target?'walk_direita':'walk_esquerda',false))task=null;
 }
 const SLIME_STRIDE=[0,0,.10,.24,.44,.68,.86,1,1,1];
+function creditManualWalk(){
+ if(!pet.manualWalk||Math.abs(pet.x-pet.moveStart)<1)return;
+ pet.manualWalk=false;
+ creditEvolution('andar');save();
+}
 function updateSlimeStride(){
  const at=SLIME_STRIDE[pet.frame],next=SLIME_STRIDE[Math.min(9,pet.frame+1)];
  const progress=at+(next-at)*clamp(pet.frameTime/FRAME_MS,0,1);
  pet.x=limitSlimeWalk(pet.moveStart+(pet.moveEnd-pet.moveStart)*progress);
+ creditManualWalk();
 }
 function nextFrame(){pet.frame++;
  if(pet.frame>=10){if(pet.act.startsWith('walk_')){
   const stopped=limitSlimeWalk(pet.moveEnd);
   if(task&&Math.abs(stopped-pet.moveStart)<1)task=null;
   pet.x=stopped;
+  creditManualWalk();pet.manualWalk=false;
  }pet.frame=0;pet.frameTime=0;pet.act='idle';const resumed=PersonalityMachine.onClipEnd();if(task&&!resumed)continueTask();}}
 
 // Scene coordinates are shared by movement, drawing and touch.
@@ -1688,10 +1703,15 @@ function watchVisitor(v,manual=false){
  lastUserAction=now;
  if(friend&&v.kind==='sapo'&&v.phase==='repouso'&&!reducedMotion.matches)v.pondHopAt=sceneTime;
  const happiness=friend?visitorHappiness(v,friend.happiness,now):0;
- if(happiness)applyStats({felicidade:happiness});
+ if(happiness)applyStats({felicidade:happiness},'visita');
  setFeedback(v.perchCallPending&&friend?'🐦 O slime está acompanhando o passarinho.':friend?.text||'👀 O slime viu '+v.spec.label+'!');
 }
-function observeScene(x,y,label){lookAt={id:null,x,y,kind:'cenario',until:GAME_CLOCK.wallNow()+3400};SOUND.play('curioso');playAnim('curioso',false);setFeedback('👀 O slime está olhando para '+label+'!');}
+function observeScene(x,y,label){
+ lookAt={id:null,x,y,kind:'cenario',until:GAME_CLOCK.wallNow()+3400};
+ SOUND.play('curioso');
+ if(playAnim('curioso',false)&&!activeCareSequence){creditEvolution('cenario');save();}
+ setFeedback('👀 O slime está olhando para '+label+'!');
+}
 function visitPose(v,time,dt,paused){
  const moving=v.phase!=='repouso';
  const reacting=time-v.reactionAt<850;
@@ -2857,29 +2877,25 @@ const AssetManager=(()=>{
  return Object.freeze({load,status});
 })();
 function loadImage(src){return AssetManager.load(src);}
-const stageSheets=new Map();
-function loadStageSprites(id){
- const index=stageIndex(id);
- for(let i=0;i<=index;i++){
-  const stage=STAGES[i];
-  if(stageSheets.has(stage.id))continue;
-  const sheets={};
-  stageSheets.set(stage.id,sheets);
-  for(const [action,src] of Object.entries(STAGE_SPRITE_MANIFEST[stage.id]||{})){
-   if(typeof src!=='string'||!src.startsWith('data:image/png;base64,'))continue;
-   loadImage(src).then(img=>{
-    if(img?.height===128&&[1280,2560].includes(img.width))sheets[action]=img;
-   });
-  }
+const formSheets=new Map();
+function loadFormSprites(id){
+ const form=Evolution.FORMS[id];
+ if(!form||formSheets.has(id))return;
+ const sheets={};
+ formSheets.set(id,sheets);
+ for(const [action,src] of Object.entries(form.sheets)){
+  loadImage(src).then(img=>{
+   if(img?.height===128&&[1280,2560].includes(img.width))sheets[action]=img;
+  });
  }
 }
-function actorForStage(action,id=state.evolution.stage){
- const index=Math.max(0,stageIndex(id));
- for(let i=index;i>=0;i--){
-  const sprite=stageSheets.get(STAGES[i].id)?.[action];
-  if(sprite)return {sprite,fallback:i!==index};
- }
- return {sprite:assets.actors[action],fallback:id!==STAGES[0].id};
+function actorForForm(action){
+ const form=Evolution.FORMS[state.evolution.form]||Evolution.FORMS.gotinha;
+ const sheets=formSheets.get(form.id);
+ const own=sheets?.[action]||sheets?.idle||sheets?.feliz;
+ if(own)return {sprite:own,anchor:102,shared:false};
+ const shared=form.sharedSheets==='gotinha'?assets.actors:{};
+ return {sprite:shared[action]||shared.idle||shared.feliz,anchor:103,shared:true};
 }
 const GARDEN_DEPTH_SRC='../assets/jardim_mascara_profundidade.png';
 const TREE_OCCLUSION_V40="../assets/tree_occlusion_v40.png";
@@ -3429,8 +3445,7 @@ function drawPet(){const evolve=currentScreen==='evolve';
   }
   if(settling&&name==='idle')spriteFrame=0;
  }
- let actor=actorForStage(name,stage.id);
- if(!actor.sprite)actor=actorForStage(evolve?'surpreso':'idle',stage.id);
+ const actor=actorForForm(name);
  const sprite=actor.sprite||assets.actors.idle;
  if(!sprite){fallbackPet();return;}
  spriteFrame=actorAtlasFrame(sprite,spriteFrame);
@@ -3445,7 +3460,7 @@ function drawPet(){const evolve=currentScreen==='evolve';
  shadeCtx.fillRect(j*8,0,8,128);
  }shadeCtx.restore();
  }
- const sc=slimeScale(currentScreen,stage);
+ const sc=slimeScale(currentScreen,actor.shared?stage:STAGES[0]);
  const gx=evolve?362+(reduced?0:Math.round(4*Math.sin(sceneTime/210))):slimeCanvasX(pet.x,sc);
  const floatY=evolve&&!reduced?Math.round(7*Math.sin(sceneTime/330)):0;
  const sleeping=activeCareSequence?.key==='dormir'&&['lie','sleep'].includes(carePhase(activeCareSequence));
@@ -3453,12 +3468,13 @@ function drawPet(){const evolve=currentScreen==='evolve';
  const width=evolve?128*sc:Math.round(128*sc-petVisual.breathe*5+sleepBlend*128*sc*.12);
  const height=evolve?128*sc:Math.round(128*sc+petVisual.breathe*7-sleepBlend*128*sc*.15);
  const lean=evolve?0:Math.round(petVisual.lean*3);
- const top=Math.round(currentGround()-103*height/128+floatY-(sleeping&&currentScreen==='care'?53:0)),left=Math.round(gx-width/2+lean);
- if(actor.fallback&&stage.aura){
-  ctx.save();ctx.globalAlpha=.34;ctx.fillStyle=stage.aura;
-  pixel(gx-width*.38,top+height*.60,5,5,stage.aura);
-  pixel(gx+width*.34,top+height*.48,5,5,stage.aura);
-  pixel(gx+width*.39,top+height*.66,3,3,stage.aura);
+ const top=Math.round(currentGround()-actor.anchor*height/128+floatY-(sleeping&&currentScreen==='care'?53:0)),left=Math.round(gx-width/2+lean);
+ const color=Evolution.FORMS[state.evolution.form]?.color;
+ if(actor.shared&&color){
+  ctx.save();ctx.globalAlpha=.7;
+  pixel(gx-width*.38,top+height*.60,5,5,color);
+  pixel(gx+width*.34,top+height*.48,5,5,color);
+  pixel(gx+width*.39,top+height*.66,3,3,color);
   ctx.restore();
  }
  ctx.drawImage(shaded,left,top,width,height);
@@ -3567,7 +3583,7 @@ function drawTransitionOverlay(now){
    paintCasa();
    ctx.drawImage(doorway,(frameIndex%4)*W,Math.floor(frameIndex/4)*H,W,H,0,0,W,H);
    // The doorway and the slime advance on their own frame grids.
-   const walking=actorForStage((transition.startX??pet.x)<=362?'walk_direita':'walk_esquerda').sprite||assets.actors.idle;
+   const walking=actorForForm((transition.startX??pet.x)<=362?'walk_direita':'walk_esquerda').sprite||assets.actors.idle;
    if(walking){
      const fromX=transition.startX??pet.x;
      const x=fromX+(362-fromX)*ease(t);
@@ -3802,10 +3818,51 @@ function resumeGameLoop(){
  }
  startGameLoop();
 }
+const evolutionDialog=$('evolution-dialog'), evolutionButton=$('evolution-open');
+function renderEvolution(){
+ const e=state.evolution,form=Evolution.FORMS[e.form];
+ $('evolution-form').textContent=form?form.icons+' '+form.name:e.stage==='crianca'?'Criança':'Adulto';
+ $('evolution-art').hidden=e.stage==='bebe'||form?.art==='original';
+ evolutionButton.hidden=!(e.pendingChoice||Evolution.choices(e)?.forms.length);
+}
+function persistEvolution(change){
+ const previous=state.evolution;
+ state.evolution=structuredClone(previous);
+ if(change(state.evolution)&&save())return true;
+ state.evolution=previous;
+ setFeedback('A escolha não foi salva. Confira se o jogo está aberto em outra aba.');
+ return false;
+}
+evolutionButton.addEventListener('click',()=>{
+ if(!state.evolution.pendingChoice&&!persistEvolution(Evolution.open))return;
+ const offer=state.evolution.pendingChoice;
+ const options=$('evolution-options');
+ options.replaceChildren();
+ for(const id of offer.forms){
+  const {icons,name}=Evolution.FORMS[id];
+  const button=document.createElement('button'),icon=document.createElement('span');
+  button.type='button';button.dataset.form=id;button.setAttribute('aria-label',name);
+  icon.textContent=icons;icon.setAttribute('aria-hidden','true');
+  button.append(icon,name);options.append(button);
+  button.addEventListener('click',()=>{
+   if(!evolutionDialog.open||!state.evolution.pendingChoice?.forms.includes(id))return;
+   if(!persistEvolution(e=>Evolution.select(e,id,localDay(GAME_CLOCK.wallNow())))){
+    $('evolution-error').hidden=false;
+    return;
+   }
+   evolutionDialog.close();loadFormSprites(id);renderEvolution();
+   SOUND.play('evolution');setFeedback(icons+' '+name+'!');
+   if(evolutionButton.hidden)$('evolution-form').focus();
+  });
+ }
+ $('evolution-error').hidden=true;
+ evolutionDialog.showModal();
+});
 restoreCareScene();
 setupFaunaOptions();
 setScreen(activeCareSequence?.scene||'care',true);
-loadStageSprites(state.evolution.stage);
+loadFormSprites(state.evolution.form);
+renderEvolution();
 if(lastReadSave===null&&(state.migratedFromV33||state.migratedFromV32||state.migratedFromV31||state.migratedFromV30||state.migratedFromV19))save();
 initAssets().catch(error=>{console.error(error);setFeedback('⚠️ Falha ao carregar as sprites.');});
 startGameLoop();

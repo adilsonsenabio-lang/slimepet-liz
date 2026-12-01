@@ -2,11 +2,12 @@
 
 const root = new URL('../', import.meta.url);
 const read = (path) => readFile(new URL(path, root), 'utf8');
-const [index, css, collision, faunaTimers, js] = await Promise.all([
+const [index, css, collision, faunaTimers, evolution, js] = await Promise.all([
   read('src/index.html'),
   read('src/slimepet.css'),
   read('src/collision.js'),
   read('src/fauna-timers.js'),
+  read('src/evolution.js'),
   read('src/slimepet.js'),
 ]);
 
@@ -14,6 +15,7 @@ const html = index
   .replace('<link rel="stylesheet" href="slimepet.css">', () => '<style>' + css + '</style>')
   .replace('<script src="collision.js"></script>', () => '<script>' + collision + '</script>')
   .replace('<script src="fauna-timers.js"></script>', () => '<script>' + faunaTimers + '</script>')
+  .replace('<script src="evolution.js"></script>', () => '<script>' + evolution + '</script>')
   .replace('<script src="slimepet.js"></script>', () => '<script>' + js + '</script>');
 const assetPattern = /\.\.\/(?:assets(?:_noturnos)?\/[a-z0-9_-]+\.png|assets_audios\/[a-z0-9_-]+\.mp3(?:\.mpeg)?)/gi;
 const paths = [...new Set(html.match(assetPattern))];
