@@ -1,11 +1,11 @@
 {
   "versao": "V3",
-  "data": "2026-12-02",
-  "aprovadas": 45,
+  "data": "2026-12-03",
+  "aprovadas": 66,
   "total_planejado": 66,
-  "originais_recuperados_localmente": 5,
+  "originais_recuperados_localmente": 25,
   "originais_confirmados_no_github": 0,
-  "originais_a_recuperar": 40,
+  "originais_a_recuperar": 41,
   "referencia": {
     "arquivo": "Seis Slimes Pixelados Encantadores.webp",
     "destino": "art-backup/v3/referencias/seis_modelos_v3.webp",
@@ -14,11 +14,11 @@
     "aceite": "https://github.com/adilsonsenabio-lang/slimepet-liz/issues/4#issuecomment-7356265352"
   },
   "observacoes": [
-    "Docinho Comer versão inicial substituída pelo aceite 7346976951.",
-    "Não confundir Confuso do Coraçãozinho com Feliz dos três personagens anteriores.",
-    "Coraçãozinho Dormir: captura disponível, original pendente.",
-    "Lunazinha Comer: morango não aprovado; carambola proposta, geração bloqueada por cota.",
-    "Aceite artístico não é validação técnica. Não integrar nem mesclar."
+    "66 aceites artísticos registrados na Issue #4; sem aceite técnico.",
+    "25 PNGs e referência WebP no ZIP local verificado, sem alterações nos bytes. Nenhum binário transferido ao GitHub.",
+    "40 pranchas restantes com candidatos na Biblioteca; acesso aos bytes não autorizado pela ferramenta. Coraçãozinho Dormir: original não localizado, somente captura no chat antigo.",
+    "Não substituir artes aprovadas por variantes semelhantes ou screenshots; verificar identidade antes de adicionar ao backup.",
+    "Não integrar, mesclar ou publicar."
   ],
   "pranchas": [
     {
@@ -515,6 +515,244 @@
       "destino": "art-backup/v3/lunazinha/idle.png",
       "status_binario": "recuperado_localmente_nao_transferido",
       "status_tecnico": "pendente"
+    },
+    {
+      "personagem": "Lunazinha",
+      "acao": "comer",
+      "aceite": "https://github.com/adilsonsenabio-lang/slimepet-liz/issues/4#issuecomment-7357251286",
+      "gen_id": "73f12e6d-94de-4709-aed6-67dbb6df089d",
+      "arquivo_citado": "a_transparent_background_pixel_art_spritesheet_in.png",
+      "sha256_local": "5617cfbe5d9b81054407e2e9f769418f67c7b57e3bbc777ed86832f660e303f3",
+      "destino": "art-backup/v3/lunazinha/comer.png",
+      "status_binario": "recuperado_localmente_nao_transferido",
+      "status_tecnico": "pendente"
+    },
+    {
+      "personagem": "Lunazinha",
+      "acao": "walk_direita",
+      "aceite": "https://github.com/adilsonsenabio-lang/slimepet-liz/issues/4#issuecomment-7357252181",
+      "gen_id": "4439f295-abf7-4926-bbc3-6e609a3913eb",
+      "arquivo_citado": "lunazinha_em_caminhada_lunar.png",
+      "sha256_local": "a458cc64a721994070404217595de1cd9683db9b94eb614cfbc6b1c2b970d30b",
+      "destino": "art-backup/v3/lunazinha/walk_direita.png",
+      "status_binario": "recuperado_localmente_nao_transferido",
+      "status_tecnico": "pendente"
+    },
+    {
+      "personagem": "Lunazinha",
+      "acao": "pulo",
+      "aceite": "https://github.com/adilsonsenabio-lang/slimepet-liz/issues/4#issuecomment-7357996905",
+      "gen_id": "1cba5661-a334-41f1-a6bf-6b34c04cfcc8",
+      "arquivo_citado": "a_clean_transparent_background_spritesheet_png_i.png",
+      "sha256_local": "8b7d174b7fcff4c08e1d3e8c06b113d8c63675d564f3d9b5ee4a06c1cf1131aa",
+      "destino": "art-backup/v3/lunazinha/pulo.png",
+      "status_binario": "recuperado_localmente_nao_transferido",
+      "status_tecnico": "pendente"
+    },
+    {
+      "personagem": "Lunazinha",
+      "acao": "beber",
+      "aceite": "https://github.com/adilsonsenabio-lang/slimepet-liz/issues/4#issuecomment-7358060710",
+      "gen_id": "10a9f61a-6511-4c26-bbb4-e757fa978d2a",
+      "arquivo_citado": "a_clean_high_resolution_transparent_background_sp.png",
+      "sha256_local": "135f0578b53dd57492c9f3bc233ef90fb70dd8439910b5120493b5bad6431155",
+      "destino": "art-backup/v3/lunazinha/beber.png",
+      "status_binario": "recuperado_localmente_nao_transferido",
+      "status_tecnico": "pendente"
+    },
+    {
+      "personagem": "Lunazinha",
+      "acao": "banho",
+      "aceite": "https://github.com/adilsonsenabio-lang/slimepet-liz/issues/4#issuecomment-7364671698",
+      "gen_id": "613c30c9-8a50-4188-b28f-51224a66064d",
+      "arquivo_citado": "a_vibrant_pixel_art_kawaii_spritesheet_on_a_transp.png",
+      "sha256_local": "77c75e9d100732d9f2c4ce3a5f503415df050059defcf1611b9ebcd581e0899d",
+      "destino": "art-backup/v3/lunazinha/banho.png",
+      "status_binario": "recuperado_localmente_nao_transferido",
+      "status_tecnico": "pendente"
+    },
+    {
+      "personagem": "Lunazinha",
+      "acao": "dormir",
+      "aceite": "https://github.com/adilsonsenabio-lang/slimepet-liz/issues/4#issuecomment-7364882934",
+      "gen_id": "2bafa56d-d4fc-48b7-9584-2bd98710446a",
+      "arquivo_citado": "a_clean_png_spritesheet_identical_to_the_provided.png",
+      "sha256_local": "f8dcf58ae83768d2f5a8329fe050ef36d38ad72c8799eec299605b05681bbfa2",
+      "destino": "art-backup/v3/lunazinha/dormir.png",
+      "status_binario": "recuperado_localmente_nao_transferido",
+      "status_tecnico": "pendente"
+    },
+    {
+      "personagem": "Lunazinha",
+      "acao": "confuso",
+      "aceite": "https://github.com/adilsonsenabio-lang/slimepet-liz/issues/4#issuecomment-7364976619",
+      "gen_id": "f667eabe-3c55-4545-945c-ef68fc4d3dd1",
+      "arquivo_citado": "a_clean_transparent_background_png_alpha_sprites.png",
+      "sha256_local": "2c86154a248857fbf13454683ce7e1015b842a318c46e759ea8317f29995b9f5",
+      "destino": "art-backup/v3/lunazinha/confuso.png",
+      "status_binario": "recuperado_localmente_nao_transferido",
+      "status_tecnico": "pendente"
+    },
+    {
+      "personagem": "Lunazinha",
+      "acao": "triste",
+      "aceite": "https://github.com/adilsonsenabio-lang/slimepet-liz/issues/4#issuecomment-7365201624",
+      "gen_id": "85a0cca8-ca34-46a3-a4b9-32f8fc01337f",
+      "arquivo_citado": "a_clean_png_sprite_sheet_on_a_transparent_backgrou.png",
+      "sha256_local": null,
+      "destino": null,
+      "status_binario": "recuperacao_pendente",
+      "status_tecnico": "pendente"
+    },
+    {
+      "personagem": "Lunazinha",
+      "acao": "apaixonado",
+      "aceite": "https://github.com/adilsonsenabio-lang/slimepet-liz/issues/4#issuecomment-7365317613",
+      "gen_id": "b1f73ace-63c6-43af-8281-c442af2f48a9",
+      "arquivo_citado": "a_high_resolution_colorful_glossy_pixel_art_spri.png",
+      "sha256_local": "66c99ed7b08fbf01985a76b53d601ad3ec2d80bd53266a74fa8817f5c4efd6ae",
+      "destino": "art-backup/v3/lunazinha/apaixonado.png",
+      "status_binario": "recuperado_localmente_nao_transferido",
+      "status_tecnico": "pendente"
+    },
+    {
+      "personagem": "Lunazinha",
+      "acao": "doente_v29",
+      "aceite": "https://github.com/adilsonsenabio-lang/slimepet-liz/issues/4#issuecomment-7376669927",
+      "gen_id": "101cadc7-b821-4a58-ba28-9ff0939ff182",
+      "arquivo_citado": "lunazinha_brilho_da_recuperação.png",
+      "sha256_local": "aa9239bf1e701371789e9b27212ee84acb752f1d6296e231787e2bb6cb0b2579",
+      "destino": "art-backup/v3/lunazinha/doente_v29.png",
+      "status_binario": "recuperado_localmente_nao_transferido",
+      "status_tecnico": "pendente"
+    },
+    {
+      "personagem": "Faisquinha",
+      "acao": "idle",
+      "aceite": "https://github.com/adilsonsenabio-lang/slimepet-liz/issues/4#issuecomment-7377206433",
+      "gen_id": "335063c9-9da8-4cea-ad07-02644507eaaa",
+      "arquivo_citado": "sprite_sheet_da_faisquinha_elétrica.png",
+      "sha256_local": "7ae7fec64f9b6ed5c587c57e2ca41753af09c7d39365ab6b77ae354d498303cc",
+      "destino": "art-backup/v3/faisquinha/idle.png",
+      "status_binario": "recuperado_localmente_nao_transferido",
+      "status_tecnico": "pendente"
+    },
+    {
+      "personagem": "Faisquinha",
+      "acao": "comer",
+      "aceite": "https://github.com/adilsonsenabio-lang/slimepet-liz/issues/4#issuecomment-7378867793",
+      "gen_id": "84c7301f-291e-4f2a-8a26-49734d3c78c0",
+      "arquivo_citado": "faisquinha_e_tangerina_energia_em_movimento.png",
+      "sha256_local": "6383779e76b26a9ec01bf9c5422055165b31d8b9f5a449073bfca2219bb59c29",
+      "destino": "art-backup/v3/faisquinha/comer.png",
+      "status_binario": "recuperado_localmente_nao_transferido",
+      "status_tecnico": "pendente"
+    },
+    {
+      "personagem": "Faisquinha",
+      "acao": "walk_direita",
+      "aceite": "https://github.com/adilsonsenabio-lang/slimepet-liz/issues/4#issuecomment-7379311046",
+      "gen_id": "480d254e-d0b0-4ba1-86f6-3f79c7eae0c5",
+      "arquivo_citado": "a_clean_high_detail_pixel_art_spritesheet_on_a_tr.png",
+      "sha256_local": "9483936b6bdabebe964cb4a42d0e8e9ce8278ab74a1a21b897fb73f0b99c4d3e",
+      "destino": "art-backup/v3/faisquinha/walk_direita.png",
+      "status_binario": "recuperado_localmente_nao_transferido",
+      "status_tecnico": "pendente"
+    },
+    {
+      "personagem": "Faisquinha",
+      "acao": "pulo",
+      "aceite": "https://github.com/adilsonsenabio-lang/slimepet-liz/issues/4#issuecomment-7379806424",
+      "gen_id": "2d984f16-276b-4348-a2fc-e3754bd56851",
+      "arquivo_citado": "a_clean_illustration_spritesheet_on_a_transparent.png",
+      "sha256_local": "c4f7d93736e0a9ff76776b4bbfaca940a98722917dce6692cb839437adf6db65",
+      "destino": "art-backup/v3/faisquinha/pulo.png",
+      "status_binario": "recuperado_localmente_nao_transferido",
+      "status_tecnico": "pendente"
+    },
+    {
+      "personagem": "Faisquinha",
+      "acao": "beber",
+      "aceite": "https://github.com/adilsonsenabio-lang/slimepet-liz/issues/4#issuecomment-7380243939",
+      "gen_id": "4567a6e3-2f87-4c38-aa7d-85a8acec5d1f",
+      "arquivo_citado": "a_clean_png_spritesheet_on_transparent_background.png",
+      "sha256_local": "b284bb847b3806c27cf857d736b1abf3ddf70aedb1669f248558f798c1f79d5f",
+      "destino": "art-backup/v3/faisquinha/beber.png",
+      "status_binario": "recuperado_localmente_nao_transferido",
+      "status_tecnico": "pendente"
+    },
+    {
+      "personagem": "Faisquinha",
+      "acao": "banho",
+      "aceite": "https://github.com/adilsonsenabio-lang/slimepet-liz/issues/4#issuecomment-7380479163",
+      "gen_id": "89509b75-333f-4971-9af2-a10da8274ed3",
+      "arquivo_citado": "a_clean_transparent_background_spritesheet_png_o.png",
+      "sha256_local": "dbb8853cdf85f51bcdcc7577a2935d1a069ede05f487fab3c484cb32ae36f85c",
+      "destino": "art-backup/v3/faisquinha/banho.png",
+      "status_binario": "recuperado_localmente_nao_transferido",
+      "status_tecnico": "pendente"
+    },
+    {
+      "personagem": "Faisquinha",
+      "acao": "dormir",
+      "aceite": "https://github.com/adilsonsenabio-lang/slimepet-liz/issues/4#issuecomment-7380584028",
+      "gen_id": "089fc915-7169-488b-ab73-34de1ed7559b",
+      "arquivo_citado": "a_clean_png_sprite_sheet_on_a_transparent_backgrou.png",
+      "sha256_local": "196afd128cf644c805338bdc64a6da960a3c2242224f3da760524282dcfeb278",
+      "destino": "art-backup/v3/faisquinha/dormir.png",
+      "status_binario": "recuperado_localmente_nao_transferido",
+      "status_tecnico": "pendente"
+    },
+    {
+      "personagem": "Faisquinha",
+      "acao": "confuso",
+      "aceite": "https://github.com/adilsonsenabio-lang/slimepet-liz/issues/4#issuecomment-7380683276",
+      "gen_id": "1cebc524-00aa-4985-a4a3-bca26aa2ac68",
+      "arquivo_citado": "a_clean_transparent_background_spritesheet_stic.png",
+      "sha256_local": "fb235ce16878325245058a8664363724afa67382cd82dd4b7189778e97747e4f",
+      "destino": "art-backup/v3/faisquinha/confuso.png",
+      "status_binario": "recuperado_localmente_nao_transferido",
+      "status_tecnico": "pendente"
+    },
+    {
+      "personagem": "Faisquinha",
+      "acao": "triste",
+      "aceite": "https://github.com/adilsonsenabio-lang/slimepet-liz/issues/4#issuecomment-7380818768",
+      "gen_id": "b16275f7-6085-4716-99e3-1b208e89b7d6",
+      "arquivo_citado": "a_clean_sticker_style_png_sheet_20_frames_5_colu.png",
+      "sha256_local": "115e90c1432f6407b010e2b80c7dd15fd77193fa6d6bf02076e1168df964ebe9",
+      "destino": "art-backup/v3/faisquinha/triste.png",
+      "status_binario": "recuperado_localmente_nao_transferido",
+      "status_tecnico": "pendente"
+    },
+    {
+      "personagem": "Faisquinha",
+      "acao": "apaixonado",
+      "aceite": "https://github.com/adilsonsenabio-lang/slimepet-liz/issues/4#issuecomment-7381063360",
+      "gen_id": "de8f4f96-ec49-4fa2-8a1e-3959c01005cc",
+      "arquivo_citado": "a_clean_transparent_png_checkerboard_alpha_backgr.png",
+      "sha256_local": "86290f4a0b23be2195a3883d4ec796c793211df35acf61d847b1ae3264eac764",
+      "destino": "art-backup/v3/faisquinha/apaixonado.png",
+      "status_binario": "recuperado_localmente_nao_transferido",
+      "status_tecnico": "pendente"
+    },
+    {
+      "personagem": "Faisquinha",
+      "acao": "doente_v29",
+      "aceite": "https://github.com/adilsonsenabio-lang/slimepet-liz/issues/4#issuecomment-7381328185",
+      "gen_id": "3fa34f74-af5b-463b-bb0c-f616b6c2ae33",
+      "arquivo_citado": "spritesheet_doente_v3_faisquinha_febril.png",
+      "sha256_local": "8a950ef4ac563cd7e46be3bdfd15fe01046b92726549bc68bd62651c45a23ac1",
+      "destino": "art-backup/v3/faisquinha/doente_v29.png",
+      "status_binario": "recuperado_localmente_nao_transferido",
+      "status_tecnico": "pendente"
     }
-  ]
+  ],
+  "backup_local": {
+    "arquivo": "SlimePet_Backup_Artistico_V3_25_de_66.zip",
+    "bytes": 45409388,
+    "sha256": "8bb0bdbfe2bd17213d487a617fab66a2f52d19dea31b340323156dcd163d338b",
+    "pngs": 25,
+    "pendentes": 41
+  }
 }
