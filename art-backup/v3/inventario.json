@@ -17,7 +17,8 @@
     "66 fontes locais disponíveis: ZIP anterior 65/66 + novo PNG avulso Coraçãozinho Dormir aprovado; proprietário dispensou novo ZIP.",
     "65 PNGs conferidos contra manifesto e CRC; novo PNG verificado; 66 hashes distintos. 28 das 65 identificadas por hash/backup anterior; 37 por título, visual e sequência de aceites; nova prancha aprovada diretamente.",
     "Triagem: 65 folhas 1402×1122 e 1 folha 1448×1086, todas RGBA com alpha zero e parcial. 53 com pixels alpha>=240 em faixa de 3px nas divisões nominais; recorte precisa de inspeção individual. Não é QA final.",
-    "Nenhum binário transferido ao GitHub. A preparação técnica deve preservar originais, separar derivados e verificar acesso antes de execução. Sem integração/merge/publicação."
+    "Nenhum binário transferido ao GitHub. A preparação técnica deve preservar originais, separar derivados e verificar acesso antes de execução. Sem integração/merge/publicação.",
+    "03/12/2026 — proprietário forneceu ZIP único atualizado contendo todas as 66 pranchas e referência, verificadas por SHA-256 e decodificação. Excluir chart-1.png e variantes antigas de Lunazinha dormir, Marolinha comer e Docinho comer. Transferência dos binários ao GitHub autorizada pelo proprietário, mas ainda não efetuada: conector não aceita arquivo local como entrada de upload. Não confundir inventário com backup remoto."
   ],
   "pranchas": [
     {
@@ -750,10 +751,14 @@
     }
   ],
   "backup_local": {
-    "arquivo": "SlimePet_Backup_V3_65_de_66.zip",
-    "pngs": 65,
-    "complemento": "coraçãozinho_dormindo_e_acordando.png",
+    "arquivo": "Sprites Slime Evolução(2).zip",
+    "bytes": 130946966,
+    "sha256": "0defc8b5a481c53ff3ef448096c701dd981b46cf05152102ae28e90ec4bf6fe5",
     "total_fontes_locais": 66,
-    "novo_zip": "dispensado pelo proprietário"
+    "referencias": 1,
+    "entradas_no_zip": 71,
+    "excedentes_ignorados": 4,
+    "crc": "ok",
+    "conferencia": "66 PNGs e referência coincidem byte a byte com o conjunto local aprovado anteriormente; novo Dormir incluído"
   }
 }
